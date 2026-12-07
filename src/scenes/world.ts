@@ -186,7 +186,7 @@ export class WorldScene implements SceneModule {
 
     const world = (v: THREE.Vector3) => () => this.globe.localToWorld(v.clone());
     this.labels = [
-      { text: 'Kaygaon · Chhatrapati Sambhajinagar', stage: 'world', anchor: world(home), offset: [-250, 90], window: [0.25, 1.01] },
+      { text: 'Kaygaon · Chhatrapati Sambhajinagar', stage: 'world', anchor: world(home), offset: [-200, 120], window: [0.25, 1.01] },
       ...EXPORTS.map((e, i) => ({
         text: e.name,
         stage: 'world' as const,
@@ -209,7 +209,7 @@ export class WorldScene implements SceneModule {
     this.stars.uniforms.uOpacity.value = smoothstep(0.86, 0.95, ctx.p);
     this.stars.uniforms.uTime.value = ctx.time;
     // spin from India-facing toward the west as arcs reach out
-    const yaw = THREE.MathUtils.degToRad(-75 + 38 * easeInOut(invLerp(0.2, 1, t))) + Math.sin(ctx.time * 0.1) * 0.02;
+    const yaw = THREE.MathUtils.degToRad(-80 + 16 * easeInOut(invLerp(0.2, 1, t))) + Math.sin(ctx.time * 0.1) * 0.02;
     this.globe.rotation.set(THREE.MathUtils.degToRad(18), yaw, 0, 'XYZ');
     this.globe.scale.setScalar(0.85 + 0.15 * easeInOut(appear));
     const drawT = invLerp(0.25, 0.9, t);

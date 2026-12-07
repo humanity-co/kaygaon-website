@@ -10,7 +10,7 @@ import type { FrameContext, LabelDef, SceneModule } from './types';
  * close on it (single-wall corrugated board, shown in cut-away), a box blank
  * folds itself up and the finished boxes stack onto a pallet.
  */
-export const BOX_AREA = new THREE.Vector3(82, 0, 12);
+export const BOX_AREA = new THREE.Vector3(82, 0, 6.2);
 
 const BOARD_L = 7;
 const BOARD_W = 3.2;
