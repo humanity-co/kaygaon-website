@@ -21,7 +21,7 @@ export function initSections(reducedMotion: boolean) {
       });
     });
     // section headings: masked rise
-    gsap.utils.toArray<HTMLElement>('.section h2.display').forEach((el) => {
+    gsap.utils.toArray<HTMLElement>('.section h2.display:not(.reveal)').forEach((el) => {
       gsap.from(el, { yPercent: 18, opacity: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 85%' } });
     });
     gsap.from('.grade', {

@@ -48,8 +48,8 @@ export class BalesScene implements SceneModule {
         }
     };
     block(-45, -11, 5, 5, 3);
-    block(-45, 6.2, 4, 3, 2);
-    block(-37.5, -11, 2, 3, 2);
+    block(-45, -3.6, 4, 3, 2);
+    block(-36.4, -11, 2, 3, 2);
     add(-39, 0.6, 2.8, 0.4);
     add(-40.5, 0.6, 0.4, -0.2);
     add(-38.5, 1.67, 2.6, 0.5);
@@ -102,8 +102,8 @@ export class BalesScene implements SceneModule {
       {
         text: 'Waste paper bales',
         stage: 'bales',
-        anchor: () => new THREE.Vector3(-41, 3.6, -6),
-        offset: [-160, -90],
+        anchor: () => new THREE.Vector3(-37, 3.6, -8),
+        offset: [120, -110],
         window: [0.05, 0.9],
       },
       {

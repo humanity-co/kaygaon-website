@@ -13,22 +13,22 @@ export class Environment {
   readonly rim: THREE.DirectionalLight;
   readonly hemi: THREE.HemisphereLight;
   readonly sky: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>;
-  private keyOffset = new THREE.Vector3(-38, 46, 30);
+  private keyOffset = new THREE.Vector3(-52, 34, 26);
 
   constructor(readonly scene: THREE.Scene, renderer: THREE.WebGLRenderer, quality: Quality) {
     const pmrem = new THREE.PMREMGenerator(renderer);
     const room = new RoomEnvironment();
     scene.environment = pmrem.fromScene(room, 0.04).texture;
-    scene.environmentIntensity = 0.32;
+    scene.environmentIntensity = 0.22;
     pmrem.dispose();
 
     scene.background = new THREE.Color('#14100C');
-    scene.fog = new THREE.Fog('#1d1510', 90, 330);
+    scene.fog = new THREE.Fog('#17110c', 110, 360);
 
-    this.hemi = new THREE.HemisphereLight('#ffd7a8', '#2a1c12', 0.55);
+    this.hemi = new THREE.HemisphereLight('#ffcf9a', '#1a120c', 0.32);
     scene.add(this.hemi);
 
-    this.key = new THREE.DirectionalLight('#ffbf7f', 2.4);
+    this.key = new THREE.DirectionalLight('#ffb36b', 3.1);
     this.key.castShadow = quality.shadows;
     const s = this.key.shadow;
     s.mapSize.set(quality.shadowMapSize, quality.shadowMapSize);
@@ -56,9 +56,9 @@ export class Environment {
       depthWrite: false,
       fog: false,
     });
-    mat.uniforms.uTop.value = new THREE.Color('#0f0b08');
-    mat.uniforms.uMid.value = new THREE.Color('#2a1a11');
-    mat.uniforms.uHorizon.value = new THREE.Color('#7a4422');
+    mat.uniforms.uTop.value = new THREE.Color('#0d0a07');
+    mat.uniforms.uMid.value = new THREE.Color('#22160e');
+    mat.uniforms.uHorizon.value = new THREE.Color('#5e3319');
     this.sky = new THREE.Mesh(geo, mat);
     this.sky.frustumCulled = false;
     this.sky.renderOrder = -10;

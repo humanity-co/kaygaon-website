@@ -1,9 +1,9 @@
-import '@fontsource/anton/400.css';
-import '@fontsource/jetbrains-mono/400.css';
-import '@fontsource/jetbrains-mono/500.css';
-import '@fontsource/jetbrains-mono/700.css';
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/500.css';
+import '@fontsource/anton/latin-400.css';
+import '@fontsource/jetbrains-mono/latin-400.css';
+import '@fontsource/jetbrains-mono/latin-500.css';
+import '@fontsource/jetbrains-mono/latin-700.css';
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-500.css';
 import 'lenis/dist/lenis.css';
 import './styles/main.css';
 
@@ -17,7 +17,8 @@ async function boot() {
   scrollTo(0, 0);
   const quality = detectQuality();
   document.documentElement.classList.toggle('reduced-motion', quality.reducedMotion);
-  const pre = new Preloader(quality.reducedMotion ? 600 : 2400);
+  const fast = new URLSearchParams(location.search).has('fast');
+  const pre = new Preloader(fast ? 100 : quality.reducedMotion ? 600 : 2400);
 
   // fonts first: canvas textures (signs, box stamp, readout) draw with them
   await Promise.race([

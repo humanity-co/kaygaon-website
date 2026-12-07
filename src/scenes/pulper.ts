@@ -84,7 +84,7 @@ export class PulperScene implements SceneModule {
 
     // ----- shredded paper chips -----
     this.n = Math.round(520 * particleMul);
-    const chipG = new THREE.PlaneGeometry(0.22, 0.14, 2, 1);
+    const chipG = new THREE.PlaneGeometry(0.13, 0.085, 2, 1);
     chipG.translate(0, 0, 0);
     const chipMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.8, side: THREE.DoubleSide });
     this.chips = new THREE.InstancedMesh(chipG, chipMat, this.n);

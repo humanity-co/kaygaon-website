@@ -22,8 +22,10 @@ export const skyShader = {
     ${NOISE}
     void main(){
       float h = vDir.y;
-      vec3 col = mix(uHorizon, uMid, smoothstep(-0.02, 0.18, h));
-      col = mix(col, uTop, smoothstep(0.12, 0.65, h));
+      vec3 col = mix(uHorizon, uMid, smoothstep(0.0, 0.16, h));
+      col = mix(col, uTop, smoothstep(0.12, 0.6, h));
+      // below the horizon the board floats in a warm, dark void
+      col = mix(col, uTop * 1.1, smoothstep(0.0, -0.22, h));
       // sun glow low in the west (-x)
       float sun = pow(max(dot(normalize(vDir), normalize(vec3(-0.9, 0.05, -0.35))), 0.0), 6.0);
       col += vec3(1.0, 0.55, 0.22) * sun * 0.35 * (1.0 - uNight);
@@ -32,9 +34,6 @@ export const skyShader = {
       float c = fbm(uv * 1.4 + vec2(uTime * 0.004, 0.0));
       col = mix(col, col * 1.18 + vec3(0.03, 0.015, 0.0), smoothstep(0.55, 0.85, c) * smoothstep(0.02, 0.3, h) * (1.0 - smoothstep(0.4, 0.8, h)) * 0.6);
       // stars once we go to night (globe)
-      vec2 sp = floor(vDir.xy * 420.0 + vDir.z * 300.0);
-      float st = step(0.9965, hash12(sp)) * smoothstep(0.05, 0.4, h);
-      col += vec3(1.0, 0.93, 0.82) * st * uNight * 0.9;
       col = mix(col, uTop * 0.55, uNight * 0.7);
       gl_FragColor = vec4(col, 1.0);
       #include <colorspace_fragment>

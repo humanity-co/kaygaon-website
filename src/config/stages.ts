@@ -58,7 +58,7 @@ export const STAGES: StageDef[] = [
     kicker: 'Raw material',
     title: 'One raw material.',
     body: 'Waste paper — the only raw material we need.',
-    layout: 'right',
+    layout: 'left',
   },
   {
     id: 'pulper',

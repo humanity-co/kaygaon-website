@@ -60,6 +60,7 @@ export class WorldScene implements SceneModule {
   private markers: THREE.Mesh[] = [];
   private homeRing: THREE.Mesh;
   private ends: THREE.Vector3[] = [];
+  private stars: THREE.ShaderMaterial;
 
   constructor(quality: { mobile: boolean }) {
     const bin = atob(LAND_B64);
@@ -101,7 +102,7 @@ export class WorldScene implements SceneModule {
       uniforms: THREE.UniformsUtils.clone(globeBodyShader.uniforms as never),
       transparent: true,
     });
-    this.body.uniforms.uRim.value = new THREE.Color('#b06a35');
+    this.body.uniforms.uRim.value = new THREE.Color('#6e3c1c');
     this.body.uniforms.uBody.value = new THREE.Color('#120d09');
     this.globe.add(new THREE.Mesh(new THREE.SphereGeometry(GLOBE_R * 0.995, 96, 64), this.body));
 
@@ -141,7 +142,7 @@ export class WorldScene implements SceneModule {
       this.globe.add(m);
       this.markers.push(m);
     });
-    DOMESTIC.forEach(([lat, lon], i) => makeArc(lat, lon, 0.05, '#e7b77a', 0.02 + i * 0.02, 0.07));
+    DOMESTIC.forEach(([lat, lon], i) => makeArc(lat, lon, 0.025, '#e7b77a', 0.02 + i * 0.02, 0.05));
 
     const hm = new THREE.Mesh(new THREE.SphereGeometry(0.6, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffffff').multiplyScalar(2), toneMapped: false }));
     hm.position.copy(home);
@@ -156,6 +157,32 @@ export class WorldScene implements SceneModule {
 
     this.globe.position.copy(GLOBE_CENTER);
     this.group.add(this.globe);
+
+    // star field: round soft points far behind the globe
+    const sN = quality.mobile ? 900 : 1800;
+    const sp: number[] = [];
+    const sr: number[] = [];
+    for (let i = 0; i < sN; i++) {
+      const v = new THREE.Vector3(Math.random() - 0.5, Math.random() * 0.9 - 0.25, Math.random() - 0.5).normalize().multiplyScalar(420 + Math.random() * 120);
+      sp.push(GLOBE_CENTER.x + v.x, GLOBE_CENTER.y + v.y, GLOBE_CENTER.z + v.z);
+      sr.push(Math.random());
+    }
+    const sg = new THREE.BufferGeometry();
+    sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
+    sg.setAttribute('aRand', new THREE.Float32BufferAttribute(sr, 1));
+    this.stars = new THREE.ShaderMaterial({
+      uniforms: { uOpacity: { value: 0 }, uTime: { value: 0 } },
+      vertexShader: /* glsl */ `
+        attribute float aRand; varying float vR;
+        void main(){ vR = aRand; vec4 mv = modelViewMatrix * vec4(position,1.0); gl_PointSize = 1.0 + aRand * 2.2; gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: /* glsl */ `
+        uniform float uOpacity; uniform float uTime; varying float vR;
+        void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d); float tw = 0.6 + 0.4 * sin(uTime * (0.5 + vR) + vR * 50.0);
+          gl_FragColor = vec4(vec3(1.0, 0.93, 0.84), a * uOpacity * tw * (0.35 + vR * 0.65)); }`,
+      transparent: true,
+      depthWrite: false,
+    });
+    this.group.add(new THREE.Points(sg, this.stars));
 
     const world = (v: THREE.Vector3) => () => this.globe.localToWorld(v.clone());
     this.labels = [
@@ -179,6 +206,8 @@ export class WorldScene implements SceneModule {
     this.dots.uniforms.uOpacity.value = appear;
     this.body.uniforms.uOpacity.value = appear;
     this.dots.uniforms.uTime.value = ctx.time;
+    this.stars.uniforms.uOpacity.value = smoothstep(0.86, 0.95, ctx.p);
+    this.stars.uniforms.uTime.value = ctx.time;
     // spin from India-facing toward the west as arcs reach out
     const yaw = THREE.MathUtils.degToRad(-75 + 38 * easeInOut(invLerp(0.2, 1, t))) + Math.sin(ctx.time * 0.1) * 0.02;
     this.globe.rotation.set(THREE.MathUtils.degToRad(18), yaw, 0, 'XYZ');

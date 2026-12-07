@@ -36,7 +36,7 @@ export const vortexShader = {
       float arms = 0.5 + 0.5 * sin(swirl * 3.0 + n * 4.0);
       float foam = smoothstep(0.62, 0.9, n * 0.75 + arms * 0.45) * smoothstep(0.05, 0.4, r);
       foam += smoothstep(0.86, 1.0, r) * 0.6 * (0.6 + 0.4 * n);
-      vec3 col = mix(uDeep, uPulp, smoothstep(0.0, 0.55, r) * (0.65 + 0.5 * n));
+      vec3 col = mix(uDeep, uPulp, smoothstep(0.0, 0.3, r) * (0.7 + 0.45 * n));
       // fibre flecks
       float fl = step(0.78, vnoise(p * 28.0 + t)) * 0.25;
       col += uFoam * fl * r;
@@ -45,7 +45,7 @@ export const vortexShader = {
       vec3 V = normalize(cameraPosition - vW);
       float spec = pow(max(dot(reflect(-V, normalize(vN + vec3(n - 0.5) * 0.35)), vec3(0.0, 1.0, 0.0)), 0.0), 18.0);
       col += vec3(1.0, 0.85, 0.6) * spec * 0.25;
-      col *= mix(0.25, 1.0, smoothstep(0.0, 0.35, r));
+      col *= mix(0.35, 1.0, smoothstep(0.0, 0.12, r));
       gl_FragColor = vec4(col, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>

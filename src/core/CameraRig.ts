@@ -25,6 +25,10 @@ export class CameraRig {
   private pointer = new THREE.Vector2();
   private pointerSmooth = new THREE.Vector2();
   private first = true;
+  /** skip damping for one frame (deep links, screenshots) */
+  snap() {
+    this.first = true;
+  }
   parallax = 1;
   orbit = 0; // hero idle orbit amount 0..1
   private fovNow = 40;
@@ -69,6 +73,7 @@ export class CameraRig {
     if (this.first) {
       cam.position.copy(this.targetPos);
       this.look.copy(this.targetLook);
+      this.fovNow = fov;
       this.first = false;
     }
     const k = 7.5;

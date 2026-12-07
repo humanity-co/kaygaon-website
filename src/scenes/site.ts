@@ -96,12 +96,12 @@ export class Site implements SceneModule {
     gs.position.set(0, 6.3, 0.31);
     gate.add(gs);
     // sliding gate leaves (open)
-    for (let i = 0; i < 9; i++) gate.add(mesh(rbox(0.09, 1.7, 0.09, 0.03), M.darkSteel, -12 + i * 0.6, 0.95, -0.3));
-    gate.add(mesh(rbox(5.2, 0.1, 0.1, 0.03), M.darkSteel, -9.6, 1.75, -0.3), mesh(rbox(5.2, 0.1, 0.1, 0.03), M.darkSteel, -9.6, 0.2, -0.3));
+    for (let i = 0; i < 9; i++) gate.add(mesh(rbox(0.09, 1.7, 0.09, 0.03), M.darkSteel, 7 + i * 0.6, 0.95, -0.3));
+    gate.add(mesh(rbox(5.2, 0.1, 0.1, 0.03), M.darkSteel, 9.4, 1.75, -0.3), mesh(rbox(5.2, 0.1, 0.1, 0.03), M.darkSteel, 9.4, 0.2, -0.3));
     // guard cabin
-    gate.add(mesh(rbox(2.6, 2.6, 2.6, 0.18), M.creamWall, 8.6, 1.3, -2.4));
-    gate.add(mesh(rbox(3.0, 0.25, 3.0, 0.1), M.red, 8.6, 2.72, -2.4));
-    gate.add(mesh(rbox(1.6, 0.8, 0.06, 0.04), M.glassWarm, 8.6, 1.6, -1.07, { cast: false }));
+    gate.add(mesh(rbox(2.6, 2.6, 2.6, 0.18), M.creamWall, -8.4, 1.3, -2.6));
+    gate.add(mesh(rbox(3.0, 0.25, 3.0, 0.1), M.red, -8.4, 2.72, -2.6));
+    gate.add(mesh(rbox(1.6, 0.8, 0.06, 0.04), M.glassWarm, -8.4, 1.6, -1.27, { cast: false }));
     gate.position.set(LAYOUT.gateX, 0, LAYOUT.wallZ);
     g.add(gate);
 
@@ -115,19 +115,25 @@ export class Site implements SceneModule {
     // dado band
     g.add(mesh(rbox(L1, 1.4, 0.56, 0.06), M.kraftPlain, c1, 0.7, h1.z0));
     for (const x of [h1.x0, h1.x1]) g.add(mesh(rbox(0.5, h1.h, h1.z1 - h1.z0, 0.1), M.warmWall, x, h1.h / 2, 0));
+    // the open front (columns, trusses, crane rails) is part of the "lid": it lifts
+    // away with the roof when the camera goes inside, like a model kit
+    const lid = (o: THREE.Object3D) => {
+      o.position.x -= c1;
+      o.position.y -= h1.h;
+      this.roof1.add(o);
+    };
     for (let x = h1.x0 + 0.3; x <= h1.x1 - 0.2; x += 6.75) {
-      g.add(mesh(rbox(0.45, h1.h, 0.45, 0.06), M.darkSteel, x, h1.h / 2, h1.z1));
-      g.add(mesh(rbox(0.3, 0.3, h1.z1 - h1.z0, 0.05), M.darkSteel, x, h1.h - 0.3, 0));
+      lid(mesh(rbox(0.45, h1.h, 0.45, 0.06), M.darkSteel, x, h1.h / 2, h1.z1));
+      lid(mesh(rbox(0.3, 0.3, h1.z1 - h1.z0, 0.05), M.darkSteel, x, h1.h - 0.3, 0));
     }
-    g.add(mesh(rbox(L1, 0.6, 0.5, 0.08), M.darkSteel, c1, h1.h - 0.3, h1.z1));
-    // crane rails
-    for (const z of [h1.z0 + 1, h1.z1 - 1]) g.add(mesh(rbox(L1 - 1, 0.35, 0.35, 0.05), M.yellow, c1, h1.h - 1.4, z));
+    lid(mesh(rbox(L1, 0.6, 0.5, 0.08), M.darkSteel, c1, h1.h - 0.3, h1.z1));
+    for (const z of [h1.z0 + 1, h1.z1 - 1]) lid(mesh(rbox(L1 - 1, 0.35, 0.35, 0.05), M.yellow, c1, h1.h - 1.4, z));
     const pm1 = new THREE.Mesh(
       new THREE.PlaneGeometry(4.4, 0.95),
       new THREE.MeshStandardMaterial({ map: signTexture(['PM-1'], { w: 512, h: 110, bg: '#1b1612' }), roughness: 0.6 }),
     );
     pm1.position.set(h1.x0 + 4, h1.h - 0.3, h1.z1 + 0.27);
-    g.add(pm1);
+    lid(pm1);
     this.roof1.add(mesh(barrelRoof(L1 + 1.4, h1.z1 - h1.z0 + 1.6, 2.8, 0.22), M.roof, 0, 0, 0));
     for (let x = -L1 / 2 + 6; x < L1 / 2 - 3; x += 8) this.roof1.add(mesh(rbox(1.6, 1.1, 1.6, 0.2), M.roofDark, x, 2.95, -2));
     this.roof1.position.set(c1, h1.h, 0);
@@ -259,21 +265,21 @@ export class Site implements SceneModule {
         stage: 'hero',
         anchor: () => new THREE.Vector3(40, 13, -24),
         offset: [40, -70],
-        window: [0.15, 0.95],
+        window: [0.0, 0.85],
       },
       {
         text: 'Captive power · Chimney',
         stage: 'hero',
         anchor: () => new THREE.Vector3(ch.x, 34, ch.z),
         offset: [-180, -30],
-        window: [0.15, 0.95],
+        window: [0.0, 0.85],
       },
       {
         text: 'NH 753F',
         stage: 'hero',
         anchor: () => new THREE.Vector3(-60, 0.4, LAYOUT.highwayZ),
         offset: [-60, 70],
-        window: [0.15, 0.95],
+        window: [0.0, 0.85],
       },
     ];
   }
@@ -329,9 +335,9 @@ export class Site implements SceneModule {
     // the PM-1 roof lifts off like a model kit while we are inside the line
     const inHall = smoothstep(0.42, 0.5, ctx.p) * (1 - smoothstep(0.73, 0.79, ctx.p));
     const lift = inHall;
-    this.roof1.position.y = LAYOUT.hall1.h + lift * 14;
+    this.roof1.position.y = LAYOUT.hall1.h + lift * 16;
     this.roof1.rotation.z = lift * 0.05;
-    this.roof1.visible = lift < 0.98;
+    this.roof1.visible = lift < 0.995;
     const flick = 1 + Math.sin(ctx.time * 9.0) * 0.01;
     for (const l of this.hallLights) l.intensity = l.intensity > 0 ? 90 * flick : 0;
     void stageLocal;

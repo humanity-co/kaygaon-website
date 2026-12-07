@@ -110,6 +110,8 @@ export class App {
         const y = j.offsetTop + p * (j.offsetHeight - innerHeight);
         this.scroll.lenis ? this.scroll.lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y);
         ScrollTrigger.update();
+        this.scroll.smooth = this.scroll.progress;
+        this.rig.snap();
       },
     };
   }
@@ -142,7 +144,7 @@ export class App {
     const fog = this.scene.fog as THREE.Fog;
     fog.far = 330 + night * 600;
     fog.near = 90 + night * 300;
-    this.env.key.intensity = 2.4 * (1 - night * 0.6);
+    this.env.key.intensity = 3.1 * (1 - night * 0.6);
 
     const ctx: FrameContext = { p, time: this.time, dt, quality: q, camera: this.camera };
     for (const m of this.modules) m.update(ctx);

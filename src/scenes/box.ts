@@ -48,7 +48,7 @@ export class BoxScene implements SceneModule {
     const A = BOX_AREA;
 
     // converting table + corrugator rolls
-    g.add(mesh(rbox(20, 0.25, 6.5, 0.1), M.machineCream, A.x, 1.05, A.z));
+    g.add(mesh(rbox(20, 0.25, 6.5, 0.1), M.machine, A.x, 1.05, A.z));
     for (const x of [-9, 9]) for (const z of [-2.8, 2.8]) g.add(mesh(rbox(0.3, 1.0, 0.3, 0.06), M.darkSteel, A.x + x, 0.5, A.z + z));
     g.add(mesh(rbox(20.2, 0.12, 6.7, 0.05), M.red, A.x, 0.88, A.z));
     // the corrugating rolls (meshing flutes) at the start of the board

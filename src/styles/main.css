@@ -395,7 +395,6 @@ a {
   align-items: center;
   gap: 12px;
   color: var(--cream-dim);
-  transition: opacity 0.6s var(--ease);
 }
 .hud-scroll i {
   width: 1px;
@@ -467,6 +466,17 @@ a {
   max-width: 560px;
   opacity: 0;
   will-change: opacity, transform;
+}
+.sp::before {
+  content: '';
+  position: absolute;
+  inset: -35% -45% -35% -60%;
+  background: radial-gradient(closest-side, rgba(14, 10, 7, 0.62), rgba(14, 10, 7, 0));
+  z-index: -1;
+  pointer-events: none;
+}
+.sp.numbers::before {
+  inset: -20% -10% -40% -20%;
 }
 .sp .kicker {
   margin-bottom: 18px;
@@ -547,8 +557,10 @@ a {
   max-width: 1100px;
 }
 .sp.hero h2 {
-  font-size: clamp(58px, 8.6vw, 156px);
-  max-width: 11.5ch;
+  font-size: clamp(52px, 6.4vw, 124px);
+}
+.sp.hero h2 .line-mask {
+  white-space: nowrap;
 }
 .sp.hero p.body {
   max-width: 480px;
@@ -557,7 +569,9 @@ a {
 .sp.numbers {
   left: var(--pad);
   right: var(--pad);
-  top: 15vh;
+  top: 0;
+  bottom: 0;
+  padding-top: 15vh;
   max-width: none;
 }
 .sp.numbers h2 {
@@ -567,7 +581,7 @@ a {
   max-width: 380px;
 }
 .sp.numbers .stats {
-  position: fixed;
+  position: absolute;
   left: var(--pad);
   right: var(--pad);
   bottom: 12vh;

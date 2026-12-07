@@ -25,7 +25,7 @@ export class StagePanels {
       const kicker = `<p class="kicker mono"><span>${String(idx).padStart(2, '0')}</span>${s.kicker}</p>`;
       const words = s.title.split(' ');
       // split into lines of ~2-3 words for the masked line reveal
-      const perLine = s.layout === 'hero' ? 3 : 3;
+      const perLine = s.layout === 'hero' ? 3 : s.layout === 'center' ? 4 : 2;
       const lines: string[] = [];
       for (let i = 0; i < words.length; i += perLine) lines.push(words.slice(i, i + perLine).join(' '));
       const h2 = `<h2>${lines.map((l) => `<span class="line-mask"><span>${l}</span></span>`).join('')}</h2>`;

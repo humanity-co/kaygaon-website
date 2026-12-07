@@ -141,7 +141,7 @@ export class PaperMachineScene implements SceneModule {
     for (const s of [-1, 1]) {
       g.add(mesh(rbox(dx1 - dx0, 0.5, 0.35, 0.1), M.machineCream, (dx0 + dx1) / 2, 0.4, s * (W / 2 + 0.75)));
       g.add(mesh(rbox(dx1 - dx0, 0.35, 0.35, 0.1), M.machineCream, (dx0 + dx1) / 2, DRY_TOP_Y + 0.2, -(W / 2 + 0.75)));
-      for (let x = dx0 + 0.6; x < dx1; x += DRY_STEP * 2) g.add(mesh(rbox(0.35, DRY_TOP_Y + 0.4, 0.35, 0.08), M.machineCream, x, (DRY_TOP_Y + 0.4) / 2, s * (W / 2 + 0.75)));
+      if (s < 0) for (let x = dx0 + 0.6; x < dx1; x += DRY_STEP * 2) g.add(mesh(rbox(0.35, DRY_TOP_Y + 0.4, 0.35, 0.08), M.machineCream, x, (DRY_TOP_Y + 0.4) / 2, s * (W / 2 + 0.75)));
     }
     // steam hood behind (back side only, so the camera sees in)
     g.add(mesh(rbox(dx1 - dx0 + 0.6, 4.4, 0.25, 0.1), M.creamWall, (dx0 + dx1) / 2, 4.2, -(W / 2 + 1.6)));
