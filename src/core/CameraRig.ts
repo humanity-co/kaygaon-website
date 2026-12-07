@@ -73,7 +73,7 @@ export class CameraRig {
     if (this.first) {
       cam.position.copy(this.targetPos);
       this.look.copy(this.targetLook);
-      this.fovNow = fov;
+      this.fovNow = cam.aspect < 1.25 ? THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(fov / 2)) * Math.pow(1.25 / cam.aspect, 0.65))) : fov;
       this.first = false;
     }
     const k = 7.5;
@@ -98,7 +98,14 @@ export class CameraRig {
     cam.translateY(-this.pointerSmooth.y * amt * 0.6);
     cam.lookAt(this.look);
 
-    this.fovNow = damp(this.fovNow, fov, k, dt);
+    // portrait screens: widen the vertical FOV so the diorama still fits across
+    const aspect = cam.aspect;
+    let f = fov;
+    if (aspect < 1.25) {
+      const t = Math.tan(THREE.MathUtils.degToRad(fov / 2)) * Math.pow(1.25 / aspect, 0.65);
+      f = THREE.MathUtils.radToDeg(2 * Math.atan(t));
+    }
+    this.fovNow = damp(this.fovNow, f, k, dt);
     if (Math.abs(cam.fov - this.fovNow) > 0.01) {
       cam.fov = this.fovNow;
       cam.updateProjectionMatrix();

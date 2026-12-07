@@ -1056,7 +1056,8 @@ a {
     display: none;
   }
   .hud-rail,
-  .hud-coords {
+  .hud-coords,
+  .hud-scroll {
     display: none;
   }
   .sp.left,
@@ -1067,12 +1068,34 @@ a {
     bottom: 14vh;
     transform: none;
   }
+  .sp {
+    max-width: calc(100vw - 2 * var(--pad));
+  }
+  .sp.hero {
+    right: var(--pad);
+    bottom: 16vh;
+  }
+  .sp.hero h2 .line-mask {
+    white-space: normal;
+  }
+  .sp.hero h2 {
+    font-size: clamp(40px, 12vw, 64px);
+  }
   .sp.numbers .stats {
-    bottom: 10vh;
+    bottom: 14vh;
     flex-wrap: nowrap;
+    gap: 12px;
+  }
+  .sp.numbers .stat {
+    min-width: 0;
+    flex: 1 1 0;
   }
   .sp.numbers .stat b {
-    font-size: 13vw;
+    font-size: 9.2vw;
+    white-space: nowrap;
+  }
+  .sp.numbers .stat span {
+    font-size: 9px;
   }
   .sust-grid {
     grid-template-columns: 1fr;
