@@ -35,7 +35,8 @@ export class PulperScene implements SceneModule {
     const shell = mesh(tank(PULPER_R, PULPER_TOP - PLINTH, 0.22), shellMat, c.x, PLINTH, c.z);
     g.add(shell);
     // stiffening bands + red rim
-    for (const y of [PLINTH + 1.2, PLINTH + 2.6]) g.add(mesh(rcyl(PULPER_R + 0.07, 0.22, 0.06, 64), M.machine, c.x, y, c.z));
+    const bandG = new THREE.CylinderGeometry(PULPER_R + 0.07, PULPER_R + 0.07, 0.22, 64, 1, true);
+    for (const y of [PLINTH + 1.2, PLINTH + 2.6]) g.add(mesh(bandG, M.machine, c.x, y, c.z));
     const rim = new THREE.Mesh(new THREE.TorusGeometry(PULPER_R - 0.08, 0.13, 12, 80), M.red);
     rim.rotation.x = Math.PI / 2;
     rim.position.set(c.x, PULPER_TOP, c.z);

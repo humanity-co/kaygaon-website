@@ -65,13 +65,33 @@ export function initSections(reducedMotion: boolean) {
   // nav background + active link
   const nav = document.querySelector('.nav')!;
   ScrollTrigger.create({ start: 80, end: 'max', onToggle: (s) => nav.classList.toggle('scrolled', s.isActive) });
-  const links = document.querySelectorAll<HTMLAnchorElement>('.nav-links a');
-  const mark = (id: string) => links.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === id));
-  for (const id of ['#journey', '#mill', '#products', '#contact']) {
-    const el = document.querySelector(id);
-    if (!el) continue;
-    ScrollTrigger.create({ trigger: el, start: 'top 50%', end: 'bottom 50%', onToggle: (s) => s.isActive && mark(id === '#mill' ? '#mill' : id) });
-  }
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.nav-links a'));
+  // section → nav link it lights up (the story timeline belongs to "Mill")
+  const map: [string, string][] = [
+    ['#journey', '#journey'],
+    ['#mill', '#mill'],
+    ['#story', '#mill'],
+    ['#products', '#products'],
+    ['#contact', '#contact'],
+  ];
+  const els = map.map(([sel, link]) => [document.querySelector<HTMLElement>(sel), link] as const);
+  let current = '';
+  const updateActive = () => {
+    const mid = innerHeight / 2;
+    let found = '';
+    for (const [el, link] of els) {
+      if (!el) continue;
+      const r = el.getBoundingClientRect();
+      if (r.top <= mid && r.bottom >= mid) found = link;
+    }
+    if (found !== current) {
+      current = found;
+      links.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === found));
+    }
+  };
+  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: updateActive });
+  updateActive();
+  ScrollTrigger.refresh();
 }
 
 function buildGrades() {

@@ -6,8 +6,8 @@ import type { CameraKey } from '../core/CameraRig';
  */
 export const CAMERA_KEYS: CameraKey[] = [
   // 01 hero — the whole mill at dusk
-  { p: 0.0, pos: [8, 64, 128], look: [14, 0, -8], fov: 36 },
-  { p: 0.065, pos: [-12, 46, 98], look: [-8, 2, -2], fov: 38 },
+  { p: 0.0, pos: [12, 70, 130], look: [8, -9, -2], fov: 37 },
+  { p: 0.065, pos: [-10, 50, 100], look: [-12, -2, 0], fov: 38 },
   // 02 gate
   { p: 0.1, pos: [-28, 24, 44], look: [-55, 1, 20], fov: 40 },
   { p: 0.15, pos: [-31, 14, 24], look: [-52, 1.5, 15], fov: 40 },

@@ -471,7 +471,7 @@ a {
   content: '';
   position: absolute;
   inset: -35% -45% -35% -60%;
-  background: radial-gradient(closest-side, rgba(14, 10, 7, 0.62), rgba(14, 10, 7, 0));
+  background: radial-gradient(closest-side, rgba(14, 10, 7, 0.72), rgba(14, 10, 7, 0));
   z-index: -1;
   pointer-events: none;
 }
@@ -874,6 +874,9 @@ a {
   padding: 18vh 0 14vh;
   background: var(--night);
 }
+.contact-grid > * {
+  min-width: 0;
+}
 .contact-grid {
   display: grid;
   grid-template-columns: 1fr 1.05fr;
@@ -919,6 +922,9 @@ a {
   gap: 18px;
   margin-top: 1vh;
 }
+.f-row > * {
+  min-width: 0;
+}
 .f-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -939,6 +945,8 @@ a {
 .enquiry input,
 .enquiry select,
 .enquiry textarea {
+  width: 100%;
+  min-width: 0;
   appearance: none;
   background: transparent;
   border: 0;
