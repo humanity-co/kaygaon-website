@@ -1,0 +1,53 @@
+import { NOISE } from './noise.glsl';
+
+/**
+ * Hydrapulper vortex. Drawn on a funnel-shaped lathe; uv.x = angle, uv.y = radius.
+ * Spiral advection of fbm gives the slurry; foam collects on the rim and in the arms.
+ */
+export const vortexShader = {
+  uniforms: {
+    uTime: { value: 0 },
+    uSpeed: { value: 1 },
+    uPulp: { value: null as unknown },
+    uFoam: { value: null as unknown },
+    uDeep: { value: null as unknown },
+  },
+  vertexShader: /* glsl */ `
+    varying vec2 vUv; varying vec3 vN; varying vec3 vW;
+    void main(){
+      vUv = uv;
+      vN = normalize(normalMatrix * normal);
+      vec4 w = modelMatrix * vec4(position,1.0);
+      vW = w.xyz;
+      gl_Position = projectionMatrix * viewMatrix * w;
+    }`,
+  fragmentShader: /* glsl */ `
+    uniform float uTime; uniform float uSpeed; uniform vec3 uPulp; uniform vec3 uFoam; uniform vec3 uDeep;
+    varying vec2 vUv; varying vec3 vN; varying vec3 vW;
+    ${NOISE}
+    void main(){
+      float r = vUv.y;            // 0 centre .. 1 rim
+      float a = vUv.x * 6.28318;
+      float t = uTime * uSpeed;
+      // angular speed rises toward the centre
+      float swirl = a + t * (0.6 + 2.2 * (1.0 - r)) + log(r + 0.05) * 2.4;
+      vec2 p = vec2(cos(swirl), sin(swirl)) * (r * 3.0 + 0.4);
+      float n = fbm(p * 2.2 + vec2(0.0, t * 0.2));
+      float arms = 0.5 + 0.5 * sin(swirl * 3.0 + n * 4.0);
+      float foam = smoothstep(0.62, 0.9, n * 0.75 + arms * 0.45) * smoothstep(0.05, 0.4, r);
+      foam += smoothstep(0.86, 1.0, r) * 0.6 * (0.6 + 0.4 * n);
+      vec3 col = mix(uDeep, uPulp, smoothstep(0.0, 0.55, r) * (0.65 + 0.5 * n));
+      // fibre flecks
+      float fl = step(0.78, vnoise(p * 28.0 + t)) * 0.25;
+      col += uFoam * fl * r;
+      col = mix(col, uFoam, clamp(foam, 0.0, 1.0) * 0.85);
+      // fake spec: wet sheen
+      vec3 V = normalize(cameraPosition - vW);
+      float spec = pow(max(dot(reflect(-V, normalize(vN + vec3(n - 0.5) * 0.35)), vec3(0.0, 1.0, 0.0)), 0.0), 18.0);
+      col += vec3(1.0, 0.85, 0.6) * spec * 0.25;
+      col *= mix(0.25, 1.0, smoothstep(0.0, 0.35, r));
+      gl_FragColor = vec4(col, 1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+};
