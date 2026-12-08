@@ -24,6 +24,7 @@ export class Renderer {
   private dpr: number;
   private frameAvg = 16.7;
   private settle = 0;
+  private downs = 0;
 
   constructor(
     readonly canvas: HTMLCanvasElement,
@@ -78,13 +79,16 @@ export class Renderer {
 
   /** Call once per frame with the real frame delta (seconds). */
   govern(dt: number) {
-    this.frameAvg = this.frameAvg * 0.94 + dt * 1000 * 0.06;
-    if (++this.settle < 90) return;
+    // Resizing the drawing buffer clears it, which reads as a blink. So: step down
+    // only on a sustained drop, step up rarely, and never flip back and forth.
+    this.frameAvg = this.frameAvg * 0.97 + dt * 1000 * 0.03;
+    if (++this.settle < 150) return;
     const max = Math.min(devicePixelRatio, this.quality.maxDpr);
     let next = this.dpr;
-    if (this.frameAvg > 21 && this.dpr > 0.75) next = Math.max(0.75, this.dpr - 0.25);
-    else if (this.frameAvg < 13.5 && this.dpr < max) next = Math.min(max, this.dpr + 0.25);
+    if (this.frameAvg > 24 && this.dpr > 0.75) next = Math.max(0.75, this.dpr - 0.25);
+    else if (this.frameAvg < 11 && this.dpr < max && this.settle > 600 && this.downs < 2) next = Math.min(max, this.dpr + 0.25);
     if (next !== this.dpr) {
+      if (next < this.dpr) this.downs++;
       this.dpr = next;
       this.gl.setPixelRatio(next);
       this.composer.setSize(innerWidth, innerHeight, false);

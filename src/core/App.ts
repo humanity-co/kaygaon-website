@@ -150,7 +150,8 @@ export class App {
     for (const m of this.modules) m.update(ctx);
     this.steam.update(this.time);
     this.renderer.bloom.intensity = 0.85 + 0.5 * stageLocal(p, 'world');
-    this.renderer.render(dt);
+    // govern first so a buffer resize is painted over in the same frame
     this.renderer.govern(dt);
+    this.renderer.render(dt);
   }
 }

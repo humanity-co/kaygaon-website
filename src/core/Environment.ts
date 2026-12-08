@@ -67,14 +67,23 @@ export class Environment {
 
   /** keep the shadow frustum centred on what the camera is looking at */
   update(focus: THREE.Vector3, camPos: THREE.Vector3, time: number, night: number) {
+    // Stable shadows: move the light in whole shadow-map texels, measured in
+    // light space, so the map never re-samples mid-scroll (that was the blink).
+    const sh = this.key.shadow;
+    const texel = (sh.camera.right - sh.camera.left) / sh.mapSize.x;
+    const dir = this.keyOffset.clone().normalize();
+    const up = Math.abs(dir.y) > 0.99 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0);
+    const ax = new THREE.Vector3().crossVectors(up, dir).normalize();
+    const ay = new THREE.Vector3().crossVectors(dir, ax).normalize();
     const f = focus.clone();
     f.y = 0;
-    // snap to texel grid to avoid shadow shimmer while the camera moves
-    const step = 0.5;
-    f.x = Math.round(f.x / step) * step;
-    f.z = Math.round(f.z / step) * step;
+    const lx = Math.round(f.dot(ax) / texel) * texel;
+    const ly = Math.round(f.dot(ay) / texel) * texel;
+    const lz = f.dot(dir);
+    f.copy(ax).multiplyScalar(lx).addScaledVector(ay, ly).addScaledVector(dir, lz);
     this.key.target.position.copy(f);
     this.key.position.copy(f).add(this.keyOffset);
+    this.key.target.updateMatrixWorld();
     this.sky.position.copy(camPos);
     const u = this.sky.material.uniforms;
     u.uTime.value = time;

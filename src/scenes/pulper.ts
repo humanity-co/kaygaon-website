@@ -23,6 +23,7 @@ export class PulperScene implements SceneModule {
   private tmp = new THREE.Object3D();
   private surfaceY = PULPER_TOP - 0.55;
   private n: number;
+  private fadeIn = 0;
 
   constructor(particleMul: number) {
     const M = materials();
@@ -32,6 +33,8 @@ export class PulperScene implements SceneModule {
     g.add(mesh(rcyl(PULPER_R + 0.9, PLINTH, 0.12, 48), M.warmWall, c.x, PLINTH / 2, c.z));
     const shellMat = M.machineCream.clone();
     shellMat.side = THREE.DoubleSide;
+    // single-sided shadow pass: DoubleSide + shadows = crawling acne inside the tank
+    shellMat.shadowSide = THREE.FrontSide;
     const shell = mesh(tank(PULPER_R, PULPER_TOP - PLINTH, 0.22), shellMat, c.x, PLINTH, c.z);
     g.add(shell);
     // stiffening bands + red rim
@@ -65,8 +68,9 @@ export class PulperScene implements SceneModule {
     const R = PULPER_R - 0.2;
     for (let i = 0; i <= 40; i++) {
       const s = i / 40;
-      const r = 0.02 + s * R;
-      const y = -DEPTH * Math.pow(1 - s, 2.2) + 0.08 * Math.sin(s * 20);
+      const r = 0.02 + s * (R + 0.12); // rim tucks just inside the wall
+      // ripple dies out toward the rim so the edge meets the wall in one clean line
+      const y = -DEPTH * Math.pow(1 - s, 2.2) + 0.08 * Math.sin(s * 20) * (1 - smoothstep(0.75, 0.95, s));
       prof.push(new THREE.Vector2(r, y));
     }
     const funnelG = new THREE.LatheGeometry(prof, 96);
@@ -80,6 +84,8 @@ export class PulperScene implements SceneModule {
     this.vortex.uniforms.uFoam.value = new THREE.Color('#efe6d6');
     this.vortex.uniforms.uDeep.value = new THREE.Color('#2a1f15');
     const funnel = new THREE.Mesh(funnelG, this.vortex);
+    funnel.castShadow = false;
+    funnel.receiveShadow = false;
     funnel.position.set(c.x, this.surfaceY, c.z);
     g.add(funnel);
 
@@ -130,6 +136,7 @@ export class PulperScene implements SceneModule {
     // only spend time on chips while the pulper is on screen-ish
     const near = ctx.p > 0.22 && ctx.p < 0.5;
     this.chips.visible = near;
+    this.fadeIn = smoothstep(0.24, 0.3, ctx.p) * (1 - smoothstep(0.46, 0.5, ctx.p));
     const speed = 0.7 + smoothstep(0.2, 0.8, t) * 0.8;
     this.vortex.uniforms.uTime.value = ctx.time;
     this.vortex.uniforms.uSpeed.value = speed;
@@ -150,7 +157,8 @@ export class PulperScene implements SceneModule {
       const y = this.surfaceY + this.funnelY(rad) + 0.06 + s3 * 0.18;
       this.tmp.position.set(c.x + Math.cos(ang) * rad, y, c.z + Math.sin(ang) * rad);
       this.tmp.rotation.set(s0 * 6 + time * (1 + s1 * 2), -ang, s3 * 6 + time * 1.3);
-      const sc = (0.6 + s3 * 1.1) * (life < 0.9 ? 1 : (1 - life) * 10);
+      // fade in at the rim and out at the eye: no popping on respawn
+      const sc = (0.6 + s3 * 1.1) * smoothstep(0.0, 0.08, life) * (1 - smoothstep(0.85, 1.0, life)) * this.fadeIn;
       this.tmp.scale.setScalar(sc);
       this.tmp.updateMatrix();
       this.chips.setMatrixAt(i, this.tmp.matrix);
