@@ -179,9 +179,13 @@ export class BalesScene implements SceneModule {
     // ambient belt traffic + cleats
     const speed = 0.06;
     const ang = Math.atan2(this.top.y - this.foot.y, this.top.x - this.foot.x);
+    // while the camera hovers over the pulper, keep belt traffic down the belt,
+    // well out of the lens, so nothing huge swings through the close-up
+    const hover = smoothstep(0.3, 0.325, ctx.p) * (1 - smoothstep(0.43, 0.46, ctx.p));
+    const cutoff = 0.92 - 0.42 * hover;
     this.beltBales.forEach((bb, k) => {
       const s = (time * speed + k / 3) % 1;
-      const vis = s < 0.92 && (t < 0.6 || t > 0.99 || Math.abs(s - invLerp(0.66, 0.96, t)) > 0.2);
+      const vis = s < cutoff && (t < 0.6 || t > 0.99 || Math.abs(s - invLerp(0.66, 0.96, t)) > 0.2);
       bb.visible = vis;
       this.beltPoint(s, bb.position);
       bb.position.y += 0.55;
@@ -196,6 +200,5 @@ export class BalesScene implements SceneModule {
     }
     this.cleats.instanceMatrix.needsUpdate = true;
     void clamp;
-    void smoothstep;
   }
 }

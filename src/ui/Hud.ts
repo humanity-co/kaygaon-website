@@ -82,7 +82,8 @@ export class Hud {
     if (i !== this.lastIdx) {
       this.lastIdx = i;
       this.idx.textContent = String(i + 1).padStart(2, '0');
-      this.stageName.textContent = STAGES[i].kicker;
+      // hero already carries its kicker in the headline block; don't say it twice
+      this.stageName.textContent = i === 0 ? '' : STAGES[i].kicker;
       this.ticks.forEach((t, k) => t.classList.toggle('on', k === i));
     }
     this.railFill.style.transform = `scaleY(${p})`;

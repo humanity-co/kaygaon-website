@@ -17,8 +17,8 @@ export const CAMERA_KEYS: CameraKey[] = [
   { p: 0.275, pos: [-15, 12, 21], look: [-25, 3.4, 1], fov: 40 },
   // 04 pulper — approach, rise over the rim, dive in
   { p: 0.315, pos: [-11, 16, 13], look: [-14.5, 4.5, 0], fov: 40 },
-  { p: 0.355, pos: [-14, 11.5, 3.2], look: [-14, 4, 0], fov: 44 },
-  { p: 0.392, pos: [-14, 7.4, 0.9], look: [-14, 2.5, -0.3], fov: 52 },
+  { p: 0.355, pos: [-12.8, 11.5, 3.2], look: [-14, 4, 0], fov: 44 },
+  { p: 0.392, pos: [-13.0, 7.6, 1.4], look: [-14, 2.5, -0.3], fov: 52 },
   // 05 cleaning
   { p: 0.43, pos: [-7, 11, 19], look: [0.5, 3.2, 1], fov: 40 },
   { p: 0.47, pos: [5, 9.5, 19], look: [2.5, 3, 0.5], fov: 40 },
