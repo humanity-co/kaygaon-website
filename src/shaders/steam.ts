@@ -40,7 +40,7 @@ export const steamShader = {
       float n = fbm(vUv * 3.0 + vSeed * 9.0 + uTime * 0.05);
       float a = smoothstep(0.5, 0.05, d + (n - 0.5) * 0.35);
       a *= smoothstep(0.0, 0.12, vLife) * (1.0 - smoothstep(0.45, 1.0, vLife));
-      gl_FragColor = vec4(uColor * (1.0 + 0.35 * n), a * 0.42 * uOpacity);
+      gl_FragColor = vec4(uColor * (1.0 + 0.35 * n), a * 0.3 * uOpacity);
       #include <colorspace_fragment>
     }`,
 };

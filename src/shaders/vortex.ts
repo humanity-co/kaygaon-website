@@ -44,7 +44,9 @@ export const vortexShader = {
       float aa = 1.0 - smoothstep(0.35, 1.2, length(fwidth(p)) * 6.0);
       float fl = smoothstep(0.74, 0.82, vnoise(p * vec2(9.0, 14.0))) * 0.25 * aa;
       col += uFoam * fl * r;
-      col = mix(col, uFoam, clamp(foam, 0.0, 1.0) * 0.85);
+      col = mix(col, uFoam, clamp(foam, 0.0, 1.0) * 0.7);
+      // wall shadow: the slurry darkens toward the eye and under the rim lip
+      col *= mix(0.45, 1.0, smoothstep(0.0, 0.7, r)) * mix(1.0, 0.7, smoothstep(0.9, 1.0, r));
       // fake spec: wet sheen
       vec3 V = normalize(cameraPosition - vW);
       float spec = pow(max(dot(reflect(-V, normalize(vN + vec3(n - 0.5) * 0.35)), vec3(0.0, 1.0, 0.0)), 0.0), 18.0);

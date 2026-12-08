@@ -157,7 +157,7 @@ export class Site implements SceneModule {
     for (let x = h2.x0 + 3; x < h2.x1 - 2; x += 4.2) g.add(mesh(rbox(2.6, 1.3, 0.1, 0.05), M.glassDim, x + 1.3, h2.h - 2.4, h2.z1 + 0.02, { cast: false }));
     for (let x = h2.x0 + 6; x < h2.x1; x += 9) {
       g.add(mesh(rbox(1.6, 1.1, 1.6, 0.2), M.roofDark, x, h2.h + 3.3, z2));
-      this.steam.push({ origin: new THREE.Vector3(x, h2.h + 4, z2), count: 10, size: 1.0, speed: 0.09 });
+      this.steam.push({ origin: new THREE.Vector3(x, h2.h + 4, z2), count: 14, size: 1.9, speed: 0.06, spread: 0.9 });
     }
     const pm2 = new THREE.Mesh(
       new THREE.PlaneGeometry(4.4, 0.95),

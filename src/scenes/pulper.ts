@@ -80,9 +80,9 @@ export class PulperScene implements SceneModule {
       uniforms: THREE.UniformsUtils.clone(vortexShader.uniforms as never),
       side: THREE.DoubleSide,
     });
-    this.vortex.uniforms.uPulp.value = new THREE.Color('#8f7a60');
-    this.vortex.uniforms.uFoam.value = new THREE.Color('#efe6d6');
-    this.vortex.uniforms.uDeep.value = new THREE.Color('#2a1f15');
+    this.vortex.uniforms.uPulp.value = new THREE.Color('#6b5238');
+    this.vortex.uniforms.uFoam.value = new THREE.Color('#d8c6a6');
+    this.vortex.uniforms.uDeep.value = new THREE.Color('#140d07');
     const funnel = new THREE.Mesh(funnelG, this.vortex);
     funnel.castShadow = false;
     funnel.receiveShadow = false;
