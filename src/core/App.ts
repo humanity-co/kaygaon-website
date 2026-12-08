@@ -1,157 +1,247 @@
 import * as THREE from 'three';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { CAMERA_KEYS } from '../config/camera';
-import { stageLocal } from '../config/stages';
-import { CameraRig } from './CameraRig';
-import { Environment } from './Environment';
-import { Renderer } from './Renderer';
-import { ScrollController } from './ScrollController';
+import Lenis from 'lenis';
 import type { Quality } from './quality';
-import { Steam } from '../fx/Steam';
-import { setMaxAnisotropy } from '../lib/textures';
-import { materials } from '../lib/materials';
-import { smoothstep } from '../lib/math';
-import { Site } from '../scenes/site';
-import { GateScene } from '../scenes/gate';
-import { BalesScene } from '../scenes/bales';
-import { PulperScene } from '../scenes/pulper';
-import { CleaningScene } from '../scenes/cleaning';
-import { PaperMachineScene } from '../scenes/paperMachine';
-import { ReelScene } from '../scenes/reel';
-import { BoxScene } from '../scenes/box';
-import { WorldScene } from '../scenes/world';
-import type { FrameContext, SceneModule } from '../scenes/types';
-import { Hud } from '../ui/Hud';
-import { StagePanels } from '../ui/StagePanels';
+import { Renderer } from './Renderer';
+import { buildShapes } from '../gl/shapes';
+import { Haze, Particles, makeDust } from '../gl/particles';
+import { GlobeFX } from '../gl/globe';
+import { Chapters } from '../ui/chapters';
 
-const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
+interface Stage {
+  shape: number;
+  rot: [number, number, number];
+  scale: number;
+  spin: number; // extra yaw across the chapter's scroll
+  haze: number;
+  dim: number;
+  y?: number;
+}
 
-/**
- * Orchestrates the journey: builds the diorama stage by stage (reporting
- * progress to the preloader), then runs one render loop on GSAP's ticker.
- */
+const D = THREE.MathUtils.degToRad;
+/** Stage 0 = hero reel, 1–7 = chapters, 8 = outro reel behind the closing sections. */
+const STAGES: Stage[] = [
+  { shape: 0, rot: [0.22, -0.62, 0.06], scale: 1.0, spin: 0.5, haze: 0.35, dim: 1 },
+  { shape: 1, rot: [0.36, -0.62, 0], scale: 1.0, spin: 0.55, haze: 0.2, dim: 1 },
+  { shape: 2, rot: [0.62, 0, 0], scale: 1.0, spin: 0, haze: 1, dim: 1 },
+  { shape: 3, rot: [0.3, -0.5, 0.04], scale: 0.74, spin: 0.35, haze: 0.45, dim: 1 },
+  { shape: 4, rot: [0.42, -0.82, 0], scale: 0.74, spin: 0.35, haze: 0.9, dim: 1 },
+  { shape: 5, rot: [0.18, -0.48, 0], scale: 0.92, spin: 0.3, haze: 0.4, dim: 1 },
+  { shape: 6, rot: [0.42, -0.72, 0], scale: 0.92, spin: 0.6, haze: 0.1, dim: 1 },
+  { shape: 7, rot: [D(16), -D(84), 0], scale: 1.0, spin: 0.3, haze: 0, dim: 1 },
+  { shape: 0, rot: [0.2, -1.0, 0.12], scale: 0.62, spin: 0.6, haze: 0.15, dim: 0.42, y: -0.4 },
+];
+
+const smooth = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
 export class App {
   readonly scene = new THREE.Scene();
-  readonly camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 2000);
+  readonly camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 100);
   renderer!: Renderer;
-  env!: Environment;
-  rig!: CameraRig;
-  scroll!: ScrollController;
-  hud!: Hud;
-  panels!: StagePanels;
-  steam!: Steam;
-  private modules: SceneModule[] = [];
-  private stageEl = document.getElementById('stage')!;
+  lenis: Lenis | null = null;
+  particles!: Particles;
+  private haze!: Haze;
+  private dust!: ReturnType<typeof makeDust>;
+  private globe = new GlobeFX();
+  private chapters = new Chapters();
+  private sections: { el: HTMLElement; top: number; h: number }[] = [];
+  private vh = innerHeight;
+  private mouse = new THREE.Vector2(0, 0);
+  private mouseS = new THREE.Vector2(0, 0);
+  private mouseNdc = new THREE.Vector2(9, 9);
   private time = 0;
+  private last = performance.now();
+  private s = 0;
+  private forced: number | null = null;
+  private tmpM = new THREE.Matrix4();
+  private tmpQ = new THREE.Quaternion();
+  private tmpE = new THREE.Euler();
+  private tmpP = new THREE.Vector3();
+  private tmpS = new THREE.Vector3();
+  private tmpV = new THREE.Vector3();
+  private labels: HTMLElement[] = [];
   private running = false;
+  private mouseActive = false;
 
-  constructor(readonly quality: Quality) {}
+  constructor(readonly q: Quality) {}
 
   async build(onProgress: (v: number) => void) {
-    const q = this.quality;
     const canvas = document.getElementById('webgl') as HTMLCanvasElement;
-    this.renderer = new Renderer(canvas, this.scene, this.camera, q);
-    setMaxAnisotropy(Math.min(8, this.renderer.gl.capabilities.getMaxAnisotropy()));
-    this.env = new Environment(this.scene, this.renderer.gl, q);
-    onProgress(0.1);
-    await nextFrame();
-    materials();
-    onProgress(0.18);
-
-    const pm = q.particles;
-    const factories: (() => SceneModule)[] = [
-      () => new Site(q),
-      () => new GateScene(),
-      () => new BalesScene(),
-      () => new PulperScene(pm),
-      () => new CleaningScene(pm),
-      () => new PaperMachineScene(pm),
-      () => new ReelScene(),
-      () => new BoxScene(),
-      () => new WorldScene(q),
-    ];
-    for (let i = 0; i < factories.length; i++) {
-      const m = factories[i]();
-      this.modules.push(m);
-      this.scene.add(m.group);
-      onProgress(0.18 + (0.55 * (i + 1)) / factories.length);
-      await nextFrame();
-    }
-    const emitters = this.modules.flatMap((m) => m.steam ?? []);
-    this.steam = new Steam(emitters, pm);
-    this.scene.add(this.steam.mesh);
-
-    this.rig = new CameraRig(this.camera, CAMERA_KEYS);
-    this.rig.parallax = q.reducedMotion ? 0 : 1;
-    this.scroll = new ScrollController(document.getElementById('journey')!, q.reducedMotion);
-    this.hud = new Hud(this.modules.flatMap((m) => m.labels ?? []));
-    this.panels = new StagePanels(document.getElementById('stage-panels')!);
-
-    // warm up: compile every program now so nothing hitches mid-scroll
-    this.frame(1 / 60);
-    await nextFrame();
-    onProgress(0.82);
-    await this.renderer.gl.compileAsync(this.scene, this.camera).catch(() => this.renderer.gl.compile(this.scene, this.camera));
+    this.camera.position.set(0, 0, 10);
+    this.renderer = new Renderer(canvas, this.scene, this.camera, this.q);
+    const n = this.q.points;
+    const targets = await buildShapes(n, (v) => onProgress(v * 0.85));
+    this.particles = new Particles(targets, n);
+    this.haze = new Haze(this.q.haze);
+    this.dust = makeDust(this.q.dust);
+    this.scene.add(this.dust.points, this.haze.points, this.particles.points, this.globe.group);
+    // compile up front so the first scroll never hitches
+    this.renderer.gl.compile(this.scene, this.camera);
     onProgress(0.95);
-    this.frame(1 / 60);
-    await nextFrame();
-    onProgress(1);
-
+    this.labels = Array.from(document.querySelectorAll<HTMLElement>('#globe-labels .gl'));
+    this.measure();
     addEventListener('resize', () => {
+      this.vh = innerHeight;
       this.renderer.resize();
-      this.hud.invalidate();
-      ScrollTrigger.refresh();
+      this.measure();
     });
-    (window as unknown as { __kg: unknown }).__kg = {
-      app: this,
-      goto: (p: number) => {
-        const j = document.getElementById('journey')!;
-        const y = j.offsetTop + p * (j.offsetHeight - innerHeight);
-        this.scroll.lenis ? this.scroll.lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y);
-        ScrollTrigger.update();
-        this.scroll.smooth = this.scroll.progress;
-        this.rig.snap();
-      },
-    };
+    if (!this.q.mobile && !this.q.reducedMotion) {
+      addEventListener('pointermove', (e) => {
+        this.mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+        if (!this.mouseActive) this.mouseNdc.copy(this.mouse);
+        this.mouseActive = true;
+      });
+      document.addEventListener('pointerleave', () => {
+        this.mouse.set(0, 0);
+        this.mouseActive = false;
+      });
+    }
+    onProgress(1);
+  }
+
+  measure() {
+    const y = this.scrollY();
+    this.sections = Array.from(document.querySelectorAll<HTMLElement>('[data-stage]')).map((el) => {
+      const r = el.getBoundingClientRect();
+      return { el, top: r.top + y, h: r.height };
+    });
+  }
+
+  private scrollY() {
+    return this.lenis ? this.lenis.scroll : scrollY;
   }
 
   start() {
-    if (this.running) return;
+    if (!this.q.reducedMotion) {
+      this.lenis = new Lenis({ lerp: 0.085, smoothWheel: true, wheelMultiplier: 0.9, touchMultiplier: 1.4 });
+    }
     this.running = true;
-    gsap.ticker.add((_t, deltaMs) => this.frame(Math.min(0.05, deltaMs / 1000)));
+    const loop = (now: number) => {
+      if (!this.running) return;
+      requestAnimationFrame(loop);
+      this.lenis?.raf(now);
+      const dt = Math.min(0.05, (now - this.last) / 1000);
+      this.last = now;
+      this.frame(dt);
+      this.renderer.govern(dt);
+    };
+    requestAnimationFrame(loop);
+  }
+
+  scrollTo(target: number | string) {
+    if (this.lenis) this.lenis.scrollTo(target as never, { duration: 1.6 });
+    else if (typeof target === 'number') scrollTo(0, target);
+    else document.querySelector(target)?.scrollIntoView();
+  }
+
+  /** Debug: pin the story to a stage value 0–8 (used by screenshot tooling). */
+  goto(v: number | null) {
+    this.forced = v;
+  }
+
+  private stageMatrix(st: Stage, local: number, out: THREE.Matrix4) {
+    const aspect = innerWidth / innerHeight;
+    const hh = Math.tan(D(17.5)) * 10;
+    const hw = hh * aspect;
+    const portrait = aspect < 0.85;
+    const x = portrait ? 0 : hw * 0.36;
+    const y = portrait ? hh * 0.36 : st.y ?? 0;
+    const k = portrait ? Math.min(0.62, (hw * 2) / 5.6) : Math.min(1, (hw * 0.62) / 3.0);
+    const t = this.time;
+    const sway = this.q.reducedMotion ? 0 : Math.sin(t * 0.12) * 0.08;
+    this.tmpE.set(st.rot[0] + this.mouseS.y * -0.06, st.rot[1] + (local - 0.5) * st.spin + sway + this.mouseS.x * 0.12, st.rot[2]);
+    this.tmpQ.setFromEuler(this.tmpE);
+    this.tmpP.set(x, y, 0);
+    const sc = st.scale * k;
+    this.tmpS.set(sc, sc, sc);
+    out.compose(this.tmpP, this.tmpQ, this.tmpS);
   }
 
   private frame(dt: number) {
-    const q = this.quality;
-    this.time += q.reducedMotion ? dt * 0.4 : dt;
-    this.scroll.tick(dt);
-    const p = this.scroll.smooth;
-    const after = this.scroll.after;
+    const rm = this.q.reducedMotion;
+    this.time += dt * (rm ? 0.3 : 1);
+    this.mouseS.lerp(this.mouse, 1 - Math.exp(-dt * 3));
 
-    // stage fades away as the HTML sections take over
-    const fade = 1 - smoothstep(0.35, 0.95, after);
-    this.stageEl.style.opacity = fade.toFixed(3);
-    this.panels.update(p, after);
-    this.hud.update(p, this.camera, this.time, after);
-    if (fade <= 0.001) return;
+    // ---- scroll → story position ----
+    const y = this.scrollY();
+    let idx = 0, p = 0;
+    for (let i = 0; i < this.sections.length; i++) if (this.sections[i].top <= y + 1) idx = i;
+    const sec = this.sections[idx];
+    if (sec) p = Math.min(1, Math.max(0, (y - sec.top) / Math.max(1, sec.h - this.vh)));
+    let s = idx + smooth(0.7, 1, p);
+    if (sec && y > sec.top + sec.h - this.vh) s = Math.min(8, idx + 1);
+    if (this.forced !== null) s = this.forced;
+    this.s = s;
+    this.chapters.update(this.sections, y, this.vh, s, this.forced);
 
-    this.rig.orbit = q.reducedMotion ? 0 : 1 - smoothstep(0.0, 0.07, p);
-    this.rig.update(p, dt, this.time);
-    const night = smoothstep(0.86, 0.94, p);
-    this.env.update(this.rig.look, this.camera.position, this.time, night);
-    // fog lifts as we climb so the globe reads clean
-    const fog = this.scene.fog as THREE.Fog;
-    fog.far = 330 + night * 600;
-    fog.near = 90 + night * 300;
-    this.env.key.intensity = 3.1 * (1 - night * 0.6);
+    const A = Math.min(8, Math.floor(s));
+    const B = Math.min(8, A + 1);
+    const mix = s - A;
+    const sa = STAGES[A], sb = STAGES[B];
+    const localA = this.forced !== null ? 0.5 : idx === A ? p : 1;
+    const localB = 0;
+    const u = this.particles.uniforms;
+    u.uTime.value = this.time;
+    this.stageMatrix(sa, Math.min(localA, 1), u.uMatA.value);
+    this.stageMatrix(sb, localB, u.uMatB.value);
+    u.uA.value = sa.shape;
+    u.uB.value = mix > 0.0005 ? sb.shape : sa.shape;
+    u.uMix.value = mix > 0.0005 ? mix : 0;
+    u.uDim.value = THREE.MathUtils.lerp(sa.dim, sb.dim, mix);
+    const dpr = this.renderer.pixelRatio;
+    const base = this.q.mobile ? 2.6 : 2.2;
+    u.uSize.value = base * dpr * Math.max(0.7, Math.min(1.3, innerHeight / 900)) * (this.q.points < 40000 ? 1.25 : 1);
+    u.uAspect.value = innerWidth / innerHeight;
+    u.uFocus.value = 10.2;
+    if (this.mouseActive) this.mouseNdc.lerp(this.mouse, 1 - Math.exp(-dt * 8));
+    else this.mouseNdc.set(9, 9);
+    u.uMouse.value.copy(this.mouseNdc);
+    u.uMouseAmt.value = rm ? 0 : 1;
 
-    const ctx: FrameContext = { p, time: this.time, dt, quality: q, camera: this.camera };
-    for (const m of this.modules) m.update(ctx);
-    this.steam.update(this.time);
-    this.renderer.bloom.intensity = 0.85 + 0.5 * stageLocal(p, 'world');
-    // govern first so a buffer resize is painted over in the same frame
-    this.renderer.govern(dt);
+    const hazeAmt = THREE.MathUtils.lerp(sa.haze, sb.haze, mix);
+    this.haze.points.visible = hazeAmt > 0.01;
+    this.haze.uniforms.uAmt.value = hazeAmt;
+    this.haze.uniforms.uTime.value = this.time;
+    this.haze.uniforms.uSize.value = dpr * Math.min(1.3, innerHeight / 900);
+    this.haze.points.position.set(u.uMatA.value.elements[12], 0, 0);
+    this.dust.uniforms.uTime.value = this.time;
+    this.dust.uniforms.uSize.value = dpr;
+
+    // ---- globe extras ----
+    const gw = (sa.shape === 7 && A === 7 ? 1 - mix : 0) + (sb.shape === 7 && B === 7 ? mix : 0);
+    this.globe.update(A === 7 ? u.uMatA.value : u.uMatB.value, gw, dt, this.time);
+    this.updateLabels(gw);
+
+    // ---- camera parallax ----
+    this.camera.position.set(this.mouseS.x * 0.35, this.mouseS.y * 0.22, 10);
+    this.camera.lookAt(0, 0, 0);
+
     this.renderer.render(dt);
+  }
+
+  private updateLabels(w: number) {
+    const show = w > 0.35;
+    const m = this.globe.group.matrix;
+    for (let i = 0; i < this.labels.length; i++) {
+      const el = this.labels[i];
+      if (!show) {
+        if (el.style.opacity !== '0') el.style.opacity = '0';
+        continue;
+      }
+      const a = this.globe.anchors[i];
+      this.tmpV.copy(a).applyMatrix4(m);
+      // facing: normal vs. view direction
+      const nrm = this.tmpP.copy(a).normalize().transformDirection(m);
+      const toCam = this.tmpS.copy(this.camera.position).sub(this.tmpV).normalize();
+      const facing = nrm.dot(toCam);
+      this.tmpV.project(this.camera);
+      const x = (this.tmpV.x * 0.5 + 0.5) * innerWidth;
+      const yy = (-this.tmpV.y * 0.5 + 0.5) * innerHeight;
+      const o = smooth(0.05, 0.35, facing) * smooth(0.35, 0.8, w);
+      el.style.opacity = o.toFixed(3);
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${yy.toFixed(1)}px, 0)`;
+    }
   }
 }

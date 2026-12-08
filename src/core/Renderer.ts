@@ -1,21 +1,23 @@
 import * as THREE from 'three';
 import {
+  BlendFunction,
   BloomEffect,
+  ChromaticAberrationEffect,
   EffectComposer,
   EffectPass,
   NoiseEffect,
   RenderPass,
-  SMAAEffect,
   ToneMappingEffect,
   ToneMappingMode,
   VignetteEffect,
-  BlendFunction,
 } from 'postprocessing';
 import type { Quality } from './quality';
 
 /**
- * WebGL renderer + post stack (bloom → AgX → vignette → grain) with an
- * adaptive device-pixel-ratio governor that holds ~60fps.
+ * WebGL renderer + post stack: bloom → AgX, then a whisper of chromatic
+ * aberration, vignette and film grain. An adaptive DPR governor holds ~60fps;
+ * it steps down only on a sustained drop and never flip-flops (a buffer
+ * resize clears the canvas, which reads as a blink).
  */
 export class Renderer {
   readonly gl: THREE.WebGLRenderer;
@@ -26,66 +28,45 @@ export class Renderer {
   private settle = 0;
   private downs = 0;
 
-  constructor(
-    readonly canvas: HTMLCanvasElement,
-    readonly scene: THREE.Scene,
-    readonly camera: THREE.PerspectiveCamera,
-    readonly quality: Quality,
-  ) {
-    this.gl = new THREE.WebGLRenderer({
-      canvas,
-      antialias: false,
-      stencil: false,
-      depth: true,
-      powerPreference: 'high-performance',
-    });
+  constructor(canvas: HTMLCanvasElement, scene: THREE.Scene, readonly camera: THREE.PerspectiveCamera, readonly quality: Quality) {
+    this.gl = new THREE.WebGLRenderer({ canvas, antialias: false, stencil: false, depth: true, powerPreference: 'high-performance', alpha: false });
+    this.gl.setClearColor(0x0a0908, 1);
     this.gl.toneMapping = THREE.NoToneMapping;
-    this.gl.outputColorSpace = THREE.SRGBColorSpace;
-    this.gl.shadowMap.enabled = quality.shadows;
-    this.gl.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.gl.shadowMap.enabled = false;
     this.dpr = Math.min(devicePixelRatio, quality.maxDpr);
     this.gl.setPixelRatio(this.dpr);
 
-    this.composer = new EffectComposer(this.gl, {
-      frameBufferType: THREE.HalfFloatType,
-      multisampling: quality.msaa,
-    });
+    this.composer = new EffectComposer(this.gl, { frameBufferType: THREE.HalfFloatType });
     this.composer.addPass(new RenderPass(scene, camera));
-    this.bloom = new BloomEffect({
-      intensity: 0.85,
-      luminanceThreshold: 0.82,
-      luminanceSmoothing: 0.25,
-      mipmapBlur: true,
-      radius: 0.72,
-    });
-    const tone = new ToneMappingEffect({ mode: ToneMappingMode.AGX });
-    const vignette = new VignetteEffect({ offset: 0.28, darkness: 0.62 });
+    this.bloom = new BloomEffect({ intensity: 0.9, luminanceThreshold: 0.35, luminanceSmoothing: 0.4, mipmapBlur: true, radius: 0.7 });
+    const tone = new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC });
+    this.composer.addPass(new EffectPass(camera, this.bloom, tone));
+    const ca = new ChromaticAberrationEffect({ offset: new THREE.Vector2(0.0007, 0.0004), radialModulation: true, modulationOffset: 0.35 });
+    const vignette = new VignetteEffect({ offset: 0.3, darkness: 0.7 });
     const grain = new NoiseEffect({ premultiply: true, blendFunction: BlendFunction.SCREEN });
-    grain.blendMode.opacity.value = 0.11;
-    const effects = [this.bloom, tone, vignette, grain];
-    if (!quality.msaa) effects.unshift(new SMAAEffect() as never);
-    this.composer.addPass(new EffectPass(camera, ...(effects as never[])));
+    grain.blendMode.opacity.value = 0.09;
+    this.composer.addPass(new EffectPass(camera, ca, vignette, grain));
     this.resize();
   }
 
+  get pixelRatio() {
+    return this.dpr;
+  }
+
   resize() {
-    const w = innerWidth;
-    const h = innerHeight;
+    const w = innerWidth, h = innerHeight;
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.gl.setSize(w, h, false);
     this.composer.setSize(w, h, false);
   }
 
-  /** Call once per frame with the real frame delta (seconds). */
   govern(dt: number) {
-    // Resizing the drawing buffer clears it, which reads as a blink. So: step down
-    // only on a sustained drop, step up rarely, and never flip back and forth.
     this.frameAvg = this.frameAvg * 0.97 + dt * 1000 * 0.03;
     if (++this.settle < 150) return;
     const max = Math.min(devicePixelRatio, this.quality.maxDpr);
     let next = this.dpr;
-    if (this.frameAvg > 24 && this.dpr > 0.75) next = Math.max(0.75, this.dpr - 0.25);
+    if (this.frameAvg > 22 && this.dpr > 0.75) next = Math.max(0.75, this.dpr - 0.25);
     else if (this.frameAvg < 11 && this.dpr < max && this.settle > 600 && this.downs < 2) next = Math.min(max, this.dpr + 0.25);
     if (next !== this.dpr) {
       if (next < this.dpr) this.downs++;

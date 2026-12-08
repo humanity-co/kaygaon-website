@@ -4,216 +4,276 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Kaygaon Paper Mills — Recycled kraft paper for corrugated packaging</title>
-    <meta
-      name="description"
-      content="Kaygaon Paper Mills Pvt. Ltd. makes recycled kraft paper for India's corrugated packaging. 72,000 MT a year on two machines, 16–24 BF, 100–250 GSM. Kaygaon, Maharashtra. Since 1992."
-    />
-    <meta name="theme-color" content="#14100C" />
+    <meta name="description" content="Kaygaon Paper Mills Pvt. Ltd. makes recycled kraft paper for India's corrugated packaging. 72,000 MT a year on two paper machines. 16–24 BF, 100–250 GSM. Kaygaon, Maharashtra. Producing since 1992." />
+    <meta name="theme-color" content="#0a0908" />
     <meta property="og:title" content="Kaygaon Paper Mills" />
-    <meta property="og:description" content="From second-hand fibre to first-class strength. Recycled kraft paper since 1992." />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314100C'/%3E%3Cpath d='M18 14h8v15l12-15h10L34 31l15 19H38L26 34v16h-8z' fill='%23D9BF96'/%3E%3Ccircle cx='50' cy='14' r='4' fill='%23B23A2B'/%3E%3C/svg%3E" />
+    <meta property="og:description" content="Recycled kraft paper for India's corrugated packaging. Producing since 1992." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0908'/%3E%3Cpath d='M18 14h8v15l12-15h10L34 31l15 19H38L26 34v16h-8z' fill='%23D9BF96'/%3E%3Ccircle cx='50' cy='14' r='4' fill='%23E2452B'/%3E%3C/svg%3E" />
   </head>
   <body class="is-loading">
-    <!-- ============ PRELOADER ============ -->
+    <!-- PRELOADER -->
     <div id="preloader" aria-hidden="true">
-      <svg class="pl-svg" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid meet">
-        <defs>
-          <clipPath id="pl-clip"><rect id="pl-clip-rect" x="0" y="0" width="0" height="400" /></clipPath>
-        </defs>
-        <g class="pl-strands"></g>
-        <text class="pl-word-outline" x="600" y="250" text-anchor="middle">KAYGAON</text>
-        <text class="pl-word" x="600" y="250" text-anchor="middle" clip-path="url(#pl-clip)">KAYGAON</text>
-      </svg>
-      <div class="pl-meta">
-        <span class="mono">Recovering fibre</span>
-        <span class="mono pl-count"><span id="pl-num">000</span>%</span>
+      <div class="pl-inner">
+        <div class="pl-top mono"><span>Kaygaon Paper Mills</span><span>Recovering fibre</span></div>
+        <div class="pl-word">KAYGAON<i class="dot"></i></div>
+        <div class="pl-bottom">
+          <span class="pl-num display"><span id="pl-num">000</span><small>%</small></span>
+          <div class="pl-bar"><i id="pl-bar"></i></div>
+        </div>
       </div>
-      <div class="pl-bar"><i id="pl-bar"></i></div>
     </div>
 
-    <!-- ============ WEBGL ============ -->
+    <div id="cursor-ring" aria-hidden="true"></div>
+    <div id="cursor-dot" aria-hidden="true"></div>
+
+    <!-- WEBGL -->
     <div id="stage" aria-hidden="true">
       <canvas id="webgl"></canvas>
-      <svg id="hud-lines"></svg>
-      <div id="hud-labels"></div>
+      <div id="globe-labels">
+        <span class="gl gl-home mono"><i></i>Kaygaon, India</span>
+        <span class="gl mono"><i></i>Singapore</span>
+        <span class="gl mono"><i></i>China</span>
+        <span class="gl mono"><i></i>Middle East</span>
+        <span class="gl mono"><i></i>USA</span>
+      </div>
     </div>
+    <div class="frame" aria-hidden="true"><i class="fl"></i><i class="fr"></i></div>
 
-    <!-- ============ NAV ============ -->
+    <!-- NAV -->
     <header class="nav">
-      <a class="nav-mark" href="#top" data-scroll="#top" aria-label="Kaygaon Paper Mills — top">
-        <span class="nav-lock"><span class="nav-word">KAYGAON<i class="nav-dot"></i></span><span class="nav-sub">Paper Mills Pvt. Ltd.</span></span>
+      <a class="mark" href="#top" data-scroll="#top" aria-label="Kaygaon Paper Mills — back to top">
+        <span class="mark-word">KAYGAON<i class="dot"></i></span>
+        <span class="mark-sub mono">Paper Mills Pvt. Ltd.</span>
       </a>
-      <nav class="nav-links" aria-label="Primary">
-        <a href="#journey" data-scroll="#journey">Process</a>
-        <a href="#products" data-scroll="#products">Products</a>
-        <a href="#mill" data-scroll="#mill">Mill</a>
-        <a href="#contact" data-scroll="#contact">Contact</a>
+      <nav class="nav-links mono" aria-label="Primary">
+        <a href="#ch1" data-scroll="#ch1">Process</a>
+        <a href="#numbers" data-scroll="#numbers">Numbers</a>
+        <a href="#sustain" data-scroll="#sustain">Sustainability</a>
+        <a href="#company" data-scroll="#company">Company</a>
       </nav>
-      <a class="btn btn-enquire" href="#contact" data-scroll="#contact"><span>Enquire</span><i>→</i></a>
+      <a class="btn btn-pill magnetic" href="#contact" data-scroll="#contact"><span>Enquire</span><i class="dot"></i></a>
     </header>
 
-    <!-- ============ HUD chrome ============ -->
-    <aside class="hud" aria-hidden="true">
-      <div class="hud-counter mono"><span id="hud-idx">01</span><i></i><span id="hud-total">09</span></div>
-      <div class="hud-stage mono" id="hud-stage">Kaygaon Paper Mills</div>
-      <div class="hud-rail"><i id="hud-rail-fill"></i><div id="hud-rail-ticks"></div></div>
-      <div class="hud-coords mono">19.88° N · 75.34° E</div>
-      <div class="hud-scroll mono" id="hud-scroll"><i></i>Scroll</div>
+    <!-- HUD -->
+    <aside class="hud mono" aria-hidden="true">
+      <div class="hud-count"><span id="hud-idx">01</span><i></i><span>07</span></div>
+      <div class="hud-name" id="hud-name">Recovered paper</div>
+      <div class="hud-rail"><i id="hud-fill"></i><div id="hud-ticks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
     </aside>
+    <div class="coords mono" aria-hidden="true">≈ 19.65° N · 75.04° E <span>(approx.)</span></div>
 
     <main id="top">
-      <!-- ============ JOURNEY (scroll-driven 3D) ============ -->
-      <section id="journey" aria-label="How our paper is made">
-        <div id="stage-panels"></div>
+      <!-- HERO · stage 0 -->
+      <section class="hero" data-stage="0" aria-label="Introduction">
+        <div class="sticky">
+          <div class="hero-inner">
+            <p class="kicker mono hero-fade"><span class="dot"></span>Recycled kraft paper · since 1992</p>
+            <h1 class="hero-title display">Waste paper in.<br />Kraft reels out.</h1>
+            <p class="hero-lede hero-fade">Kaygaon Paper Mills makes recycled kraft paper for India's corrugated packaging, from Kaygaon, Maharashtra.</p>
+            <div class="hero-cta hero-fade">
+              <a class="btn btn-solid magnetic" href="mailto:sales@kaygaonpm.com?subject=Kraft%20paper%20enquiry"><span>Enquire</span><i>→</i></a>
+              <a class="btn btn-line" href="#ch1" data-scroll="#ch1"><span>Follow the fibre</span><i>↓</i></a>
+            </div>
+          </div>
+          <div class="hero-meta mono hero-fade">
+            <span><b>72,000</b> MT a year</span>
+            <span><b>2</b> paper machines</span>
+            <span><b>16–24</b> BF · <b>100–250</b> GSM</span>
+          </div>
+          <div class="scroll-cue mono hero-fade"><i></i>Scroll</div>
+        </div>
       </section>
 
-      <!-- ============ SUSTAINABILITY ============ -->
-      <section id="mill" class="section sust">
+      <!-- CHAPTERS · stages 1–7 -->
+      <section class="chapter" id="ch1" data-stage="1">
+        <div class="sticky"><div class="ch">
+          <p class="ch-idx mono ch-fade"><span>01</span>Recovered paper</p>
+          <h2 class="ch-title display">It starts<br />as waste.</h2>
+          <p class="ch-body ch-fade">Bales of recovered paper and old corrugated cartons arrive at the works. Every reel we make begins here.</p>
+        </div></div>
+      </section>
+
+      <section class="chapter" id="ch2" data-stage="2">
+        <div class="sticky"><div class="ch">
+          <p class="ch-idx mono ch-fade"><span>02</span>Pulping</p>
+          <h2 class="ch-title display">Broken down<br />to fibre.</h2>
+          <p class="ch-body ch-fade">In the hydrapulper, water and a spinning rotor tear the bales apart, turning paper back into a slurry of fibre called stock.</p>
+        </div></div>
+      </section>
+
+      <section class="chapter" id="ch3" data-stage="3">
+        <div class="sticky"><div class="ch">
+          <p class="ch-idx mono ch-fade"><span>03</span>Cleaning &amp; screening</p>
+          <h2 class="ch-title display">Only fibre<br />goes on.</h2>
+          <p class="ch-body ch-fade">Cleaners and screens take out sand, plastic, staples and other contaminants, so only usable fibre travels to the machine.</p>
+        </div></div>
+      </section>
+
+      <section class="chapter" id="ch4" data-stage="4">
+        <div class="sticky"><div class="ch">
+          <p class="ch-idx mono ch-fade"><span>04</span>Paper machine</p>
+          <h2 class="ch-title display">Stock becomes<br />a sheet.</h2>
+          <p class="ch-body ch-fade">Stock is spread across a moving wire. Water drains away, presses squeeze the web, and heated dryer cylinders turn it into one continuous sheet.</p>
+          <dl class="ch-facts mono ch-fade">
+            <div><dt>Machines</dt><dd>2</dd></div>
+            <div><dt>Deckle</dt><dd>244 cm · 335 cm</dd></div>
+          </dl>
+        </div></div>
+      </section>
+
+      <section class="chapter" id="ch5" data-stage="5">
+        <div class="sticky"><div class="ch">
+          <p class="ch-idx mono ch-fade"><span>05</span>Reeling</p>
+          <h2 class="ch-title display">Wound into<br />jumbo reels.</h2>
+          <p class="ch-body ch-fade">At the dry end the sheet is wound onto a jumbo reel, then slit and rewound to the widths a customer orders.</p>
+          <dl class="ch-facts mono ch-fade">
+            <div><dt>Kraft</dt><dd>14–28 BF</dd></div>
+            <div><dt>Grades</dt><dd>16–24 BF</dd></div>
+            <div><dt>Weight</dt><dd>100–250 GSM</dd></div>
+          </dl>
+        </div></div>
+      </section>
+
+      <section class="chapter" id="ch6" data-stage="6">
+        <div class="sticky"><div class="ch">
+          <p class="ch-idx mono ch-fade"><span>06</span>Corrugation</p>
+          <h2 class="ch-title display">Liner, flute,<br />box.</h2>
+          <p class="ch-body ch-fade">Our kraft goes to corrugators and box makers, where it becomes the liners and flutes of corrugated boxes.</p>
+        </div></div>
+      </section>
+
+      <section class="chapter" id="ch7" data-stage="7">
+        <div class="sticky"><div class="ch">
+          <p class="ch-idx mono ch-fade"><span>07</span>Export</p>
+          <h2 class="ch-title display">From Kaygaon<br />to the world.</h2>
+          <p class="ch-body ch-fade">Alongside India's packaging industry, we ship kraft to buyers in Singapore, China, the US and the Middle East.</p>
+          <ul class="ch-tags mono ch-fade"><li>Singapore</li><li>China</li><li>USA</li><li>Middle East</li></ul>
+        </div></div>
+      </section>
+
+      <!-- NUMBERS -->
+      <section class="section numbers" id="numbers">
         <div class="wrap">
-          <p class="kicker mono"><span>10</span>Sustainability</p>
-          <h2 class="display xl reveal">Nothing here<br />starts new.</h2>
-          <div class="sust-grid">
-            <article class="sust-card reveal">
-              <span class="mono idx">A</span>
-              <h3>Recovered paper</h3>
-              <p>Our only raw material is waste paper: recovered paper and imported OCC, turned back into strong kraft.</p>
-              <div class="sust-fig"><span class="display">100%</span><span class="mono">recovered fibre as raw material</span></div>
+          <p class="kicker mono reveal"><span class="dot"></span>The mill in numbers</p>
+          <h2 class="display h2" data-split>The mill,<br />in figures.</h2>
+          <div class="num-grid">
+            <article class="num big reveal">
+              <span class="num-v display"><span data-count="72000">72,000</span></span>
+              <span class="num-k mono">MT a year · installed capacity</span>
             </article>
-            <article class="sust-card reveal">
-              <span class="mono idx">B</span>
-              <h3>Zero liquid discharge</h3>
-              <p>Trade effluent is treated and recycled back into the process. Not a litre leaves the mill.</p>
-              <div class="sust-fig"><span class="display">100%</span><span class="mono">trade effluent recycled</span></div>
+            <article class="num reveal" data-delay="0.05">
+              <span class="num-v display">2</span>
+              <span class="num-k mono">Paper machines</span>
             </article>
-            <article class="sust-card reveal">
-              <span class="mono idx">C</span>
-              <h3>Captive power</h3>
-              <p>A captive power plant on site generates power for the mill.</p>
-              <div class="sust-fig"><span class="display">2.5<small>MW</small></span><span class="mono">captive power plant</span></div>
+            <article class="num reveal" data-delay="0.1">
+              <span class="num-v display">244<small>cm</small> <em>/</em> 335<small>cm</small></span>
+              <span class="num-k mono">Machine deckles</span>
             </article>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============ STORY / TIMELINE ============ -->
-      <section id="story" class="section story">
-        <div class="story-pin">
-          <div class="wrap story-head">
-            <p class="kicker mono"><span>11</span>Our story</p>
-            <h2 class="display lg">Three decades of<br />second chances for paper.</h2>
-          </div>
-          <div class="story-track">
-            <article class="tl">
-              <span class="tl-year display">1989</span>
-              <span class="tl-rule"><i></i></span>
-              <h3>Founded</h3>
-              <p>Kaygaon Paper Mills is founded by Omprakash Rathi.</p>
+            <article class="num reveal" data-delay="0.05">
+              <span class="num-v display">16–24<small>BF</small></span>
+              <span class="num-k mono">Grades · kraft range 14–28 BF</span>
             </article>
-            <article class="tl">
-              <span class="tl-year display">1992</span>
-              <span class="tl-rule"><i></i></span>
-              <h3>First reels</h3>
-              <p>Production starts at 4,500 MT a year.</p>
+            <article class="num reveal" data-delay="0.1">
+              <span class="num-v display">100–250<small>GSM</small></span>
+              <span class="num-k mono">Paper weight</span>
             </article>
-            <article class="tl">
-              <span class="tl-year display">Growth</span>
-              <span class="tl-rule"><i></i></span>
-              <h3>Expansions</h3>
-              <p>Successive expansions take the mill to 36,000 MT a year.</p>
-            </article>
-            <article class="tl">
-              <span class="tl-year display">Today</span>
-              <span class="tl-rule"><i></i></span>
-              <h3>72,000 MT a year</h3>
-              <p>Two paper machines, PM-1 and PM-2. Led by Managing Director Akshay Rathi.</p>
+            <article class="num reveal" data-delay="0.15">
+              <span class="num-v display">1992</span>
+              <span class="num-k mono">Producing since</span>
             </article>
           </div>
         </div>
       </section>
 
-      <!-- ============ PRODUCTS ============ -->
-      <section id="products" class="section products">
+      <!-- SUSTAINABILITY -->
+      <section class="section sustain" id="sustain">
         <div class="wrap">
-          <div class="prod-head">
-            <p class="kicker mono"><span>12</span>Products</p>
-            <h2 class="display lg">Kraft, graded<br />by strength.</h2>
-            <p class="lede">Recycled kraft paper for liners and flutes, in five bursting-factor grades across 100–250 GSM.</p>
-          </div>
-          <div class="grades" id="grades"></div>
-          <div class="prod-cols">
-            <div class="prod-col">
-              <p class="mono col-h">Types</p>
-              <ul class="chips">
-                <li>Plain kraft</li>
-                <li>MF kraft</li>
-                <li>Sack kraft</li>
-              </ul>
-            </div>
-            <div class="prod-col">
-              <p class="mono col-h">Goes into</p>
-              <ul class="chips">
-                <li>E-commerce</li>
-                <li>FMCG</li>
-                <li>Industrial</li>
-                <li>Export</li>
-              </ul>
-            </div>
-            <div class="prod-col">
-              <p class="mono col-h">Capacity</p>
-              <p class="cap"><span class="display">72,000</span><span class="mono">MT a year · two machines · 244 cm & 335 cm deckle</span></p>
-            </div>
+          <p class="kicker mono reveal"><span class="dot"></span>Sustainability</p>
+          <h2 class="display h2" data-split>Water goes round.<br />Power is made here.</h2>
+          <div class="sus-list">
+            <article class="sus reveal">
+              <span class="sus-i mono">A</span>
+              <span class="sus-v display">100%</span>
+              <div><h3>Zero liquid discharge</h3><p>All trade effluent is treated and recycled back into the process.</p></div>
+            </article>
+            <article class="sus reveal">
+              <span class="sus-i mono">B</span>
+              <span class="sus-v display">2.5<small>MW</small></span>
+              <div><h3>Captive power</h3><p>A captive power plant on site supplies the mill.</p></div>
+            </article>
+            <article class="sus reveal">
+              <span class="sus-i mono">C</span>
+              <span class="sus-v display">6,000<small>MT/mo</small></span>
+              <div><h3>MPCB consent (2023)</h3><p>Maharashtra Pollution Control Board consent for 6,000 MT a month of kraft paper.</p></div>
+            </article>
           </div>
         </div>
       </section>
 
-      <!-- ============ CONTACT ============ -->
-      <section id="contact" class="section contact">
-        <div class="wrap contact-grid">
-          <div class="contact-copy">
-            <p class="kicker mono"><span>13</span>Contact</p>
-            <h2 class="display xl">Let's talk<br />reels.</h2>
-            <dl class="contact-list">
-              <div><dt class="mono">Sales</dt><dd><a href="mailto:sales@kaygaonpm.com">sales@kaygaonpm.com</a></dd></div>
-              <div><dt class="mono">Phone</dt><dd><a href="tel:+919860014810">+91 98600 14810</a></dd></div>
-              <div><dt class="mono">Office</dt><dd>Manisha, Behind Axis Bank, Adalat Road,<br />Chhatrapati Sambhajinagar 431005</dd></div>
-              <div><dt class="mono">Works</dt><dd>Gut No. 184, Village Kaygaon, Tal. Gangapur,<br />on NH 753F</dd></div>
+      <!-- COMPANY -->
+      <section class="section company" id="company">
+        <div class="wrap co-grid">
+          <div>
+            <p class="kicker mono reveal"><span class="dot"></span>Company</p>
+            <h2 class="display h2" data-split>Making kraft<br />since 1992.</h2>
+            <ol class="tl mono">
+              <li class="reveal"><span>10 Apr 1989</span>Incorporated as Kaygaon Paper Mills Pvt. Ltd.</li>
+              <li class="reveal" data-delay="0.08"><span>1992</span>Production begins at Kaygaon</li>
+              <li class="reveal" data-delay="0.16"><span>Today</span>72,000 MT a year on two paper machines</li>
+            </ol>
+          </div>
+          <div class="people">
+            <article class="person reveal"><span class="mono">Managing Director</span><h3 class="display">Akshay Rathi</h3></article>
+            <article class="person reveal" data-delay="0.08"><span class="mono">Founder</span><h3 class="display">Omprakash Rathi</h3></article>
+            <article class="person reveal" data-delay="0.16"><span class="mono">Director</span><h3 class="display">Mangla Omprakash Rathi</h3></article>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTACT -->
+      <section class="section contact" id="contact">
+        <div class="wrap">
+          <p class="kicker mono reveal"><span class="dot"></span>Contact</p>
+          <a class="mega magnetic" data-strength="0.12" href="mailto:sales@kaygaonpm.com?subject=Kraft%20paper%20enquiry">
+            <span class="display" data-split>Enquire</span><i class="mega-arrow">↗</i>
+          </a>
+          <div class="ct-grid">
+            <dl class="ct-list">
+              <div class="reveal"><dt class="mono">Sales</dt><dd><a href="mailto:sales@kaygaonpm.com?subject=Kraft%20paper%20enquiry">sales@kaygaonpm.com</a></dd></div>
+              <div class="reveal"><dt class="mono">Phone</dt><dd><a href="tel:+919860014810">+91 98600 14810</a></dd></div>
+              <div class="reveal"><dt class="mono">Works</dt><dd>Gut No. 184, Village Kaygaon, Tal. Gangapur, Dist. Chhatrapati Sambhajinagar (Aurangabad), Maharashtra 431005 · on NH 753F</dd></div>
+              <div class="reveal"><dt class="mono">Corporate office</dt><dd>Manisha, Behind Axis Bank, Adalat Road, Aurangabad 431005</dd></div>
+              <div class="reveal"><dt class="mono">Find us</dt><dd><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Kaygaon%20Paper%20Mills%2C%20Kaygaon%2C%20Gangapur%2C%20Maharashtra">Directions to the works ↗</a></dd></div>
             </dl>
-            <a class="btn btn-ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Kaygaon%20Paper%20Mills%2C%20Gut%20No%20184%2C%20Kaygaon%2C%20Gangapur%2C%20Maharashtra"><span>Directions to the mill</span><i>↗</i></a>
+            <form class="enquiry reveal" id="enquiry" novalidate>
+              <p class="mono f-h">Tell us what you need</p>
+              <div class="f-row">
+                <label><span class="mono">Name *</span><input name="name" required autocomplete="name" /></label>
+                <label><span class="mono">Company</span><input name="company" autocomplete="organization" /></label>
+              </div>
+              <div class="f-row">
+                <label><span class="mono">City</span><input name="city" autocomplete="address-level2" /></label>
+                <label><span class="mono">BF</span><input name="bf" placeholder="16–24" /></label>
+              </div>
+              <div class="f-row three">
+                <label><span class="mono">GSM</span><input name="gsm" inputmode="numeric" placeholder="100–250" /></label>
+                <label><span class="mono">Reel width</span><input name="width" placeholder="cm" /></label>
+                <label><span class="mono">MT / month</span><input name="mt" inputmode="numeric" /></label>
+              </div>
+              <label class="full"><span class="mono">Message</span><textarea name="message" rows="3"></textarea></label>
+              <div class="f-foot">
+                <p class="mono f-note">Opens your mail app with the details filled in.</p>
+                <button class="btn btn-solid magnetic" type="submit"><span>Send enquiry</span><i>→</i></button>
+              </div>
+            </form>
           </div>
-          <form class="enquiry" id="enquiry" novalidate>
-            <div class="f-row">
-              <label><span class="mono">Name</span><input name="name" required autocomplete="name" /></label>
-              <label><span class="mono">Company</span><input name="company" autocomplete="organization" /></label>
-            </div>
-            <div class="f-row">
-              <label><span class="mono">City</span><input name="city" autocomplete="address-level2" /></label>
-              <label>
-                <span class="mono">BF</span>
-                <select name="bf">
-                  <option value="">Select</option>
-                  <option>16 BF</option><option>18 BF</option><option>20 BF</option><option>22 BF</option><option>24 BF</option>
-                </select>
-              </label>
-            </div>
-            <div class="f-row three">
-              <label><span class="mono">GSM</span><input name="gsm" inputmode="numeric" placeholder="100–250" /></label>
-              <label><span class="mono">Reel width</span><input name="width" placeholder="cm" /></label>
-              <label><span class="mono">Monthly MT</span><input name="mt" inputmode="numeric" placeholder="MT" /></label>
-            </div>
-            <label class="full"><span class="mono">Message</span><textarea name="message" rows="4"></textarea></label>
-            <div class="f-foot">
-              <p class="mono f-note" id="f-note">Opens your mail app with the details filled in.</p>
-              <button class="btn btn-solid" type="submit"><span>Send enquiry</span><i>→</i></button>
-            </div>
-          </form>
         </div>
       </section>
     </main>
 
-    <!-- ============ FOOTER ============ -->
     <footer class="footer">
       <div class="wrap">
-        <div class="foot-word display">KAYGAON</div>
+        <div class="foot-word display">KAYGAON<i class="dot"></i></div>
         <div class="foot-grid mono">
           <p>Kaygaon Paper Mills Private Limited</p>
           <p>CIN U21010MH1989PTC051317</p>
@@ -223,7 +283,7 @@
       </div>
     </footer>
 
-    <noscript><p style="padding:2rem;color:#F3EDE2">Kaygaon Paper Mills — recycled kraft paper for corrugated packaging. sales@kaygaonpm.com · +91 98600 14810</p></noscript>
+    <noscript><p style="padding:2rem;color:#efe6d8;background:#0a0908">Kaygaon Paper Mills — recycled kraft paper for corrugated packaging. sales@kaygaonpm.com · +91 98600 14810</p></noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
