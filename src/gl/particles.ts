@@ -23,7 +23,8 @@ const vertex = /* glsl */ `
 attribute vec4 aS0; attribute vec4 aS1; attribute vec4 aS2; attribute vec4 aS3;
 attribute vec4 aS4; attribute vec4 aS5; attribute vec4 aS6; attribute vec4 aS7;
 attribute vec4 aRand;
-uniform float uTime, uMix, uSize, uFocus, uDim, uAspect, uMouseAmt;
+uniform float uTime, uMix, uSize, uFocus, uDim, uAspect, uMouseAmt, uSwirl;
+uniform vec3 uFlow;
 uniform int uA, uB;
 uniform mat4 uMatA, uMatB;
 uniform vec2 uMouse;
@@ -134,28 +135,41 @@ void shape(vec4 t, float T, out vec3 p, out vec3 n, out vec3 col, out float a, o
 
 void main(){
   float T = uTime;
-  // staggered morph: each point leaves at its own moment
-  float m = clamp((uMix - aRand.x*0.45) / 0.55, 0.0, 1.0);
+  // morph choreography: material pours from one form into the next. Points
+  // leave in order along a flow axis (a stream, not an explosion), travel a
+  // swirling arc around the pivot between both forms, and re-gather.
+  vec3 cA = uMatA[3].xyz, cB = uMatB[3].xyz;
+  vec3 pA, nA, colA, pB, nB, colB; float aA, aB, sA, sB;
+  shape(pick(uA), T, pA, nA, colA, aA, sA);
+  vec4 wA = uMatA * vec4(pA, 1.0);
+  float order = clamp(dot(wA.xyz - cA, uFlow) / 3.2 * 0.5 + 0.5, 0.0, 1.0);
+  float delay = mix(aRand.x, order, 0.72);
+  float m = clamp((uMix - delay*0.5) / 0.5, 0.0, 1.0);
   m = m*m*(3.0 - 2.0*m);
 
-  vec3 pA, nA, cA, pB, nB, cB; float aA, aB, sA, sB;
-  shape(pick(uA), T, pA, nA, cA, aA, sA);
-  vec4 wA = uMatA * vec4(pA, 1.0);
   vec3 nwA = normalize(mat3(uMatA) * nA);
-  vec3 wp = wA.xyz; vec3 nw = nwA; vec3 col = cA; float alpha = aA; float sz = sA;
+  vec3 wp = wA.xyz; vec3 nw = nwA; vec3 col = colA; float alpha = aA; float sz = sA;
   float globe = (uA == 7) ? 1.0 - m : 0.0;
+  float fly = 0.0;
   if (uB != uA) {
-    shape(pick(uB), T, pB, nB, cB, aB, sB);
+    shape(pick(uB), T, pB, nB, colB, aB, sB);
     vec4 wB = uMatB * vec4(pB, 1.0);
     vec3 nwB = normalize(mat3(uMatB) * nB);
-    wp = mix(wA.xyz, wB.xyz, m);
+    float e = m*m*(3.0 - 2.0*m);
+    wp = mix(wA.xyz, wB.xyz, e);
     nw = normalize(mix(nwA, nwB, m) + 1e-4);
-    col = mix(cA, cB, m); alpha = mix(aA, aB, m); sz = mix(sA, sB, m);
+    col = mix(colA, colB, m); alpha = mix(aA, aB, m); sz = mix(sA, sB, m);
     if (uB == 7) globe = m;
-    // in-between: fibres scatter on a soft flow field, then re-gather
-    float s = sin(m*3.14159);
-    wp += drift(wp*0.55 + aRand.xyz*2.0, T*0.4) * s * 0.75;
-    wp += normalize(wp + 1e-3) * s * 0.35 * aRand.y;
+    fly = sin(m*3.14159);
+    // swirl around the pivot, a little lift, a whisper of turbulence
+    vec3 pivot = mix(cA, cB, e);
+    vec3 r = wp - pivot;
+    r *= 1.0 - fly*0.42*(0.6 + 0.4*aRand.w);   // gather through a tight, glowing core
+    float ang = fly * (1.1 + aRand.y*0.9) * uSwirl;
+    wp = pivot + rotY(rotX(r, fly*0.25*(aRand.z - 0.5)), ang);
+    wp.y += fly * (aRand.z - 0.5) * 0.5;
+    wp += drift(wp*0.6 + aRand.xyz*2.0, T*0.5) * fly * 0.22;
+    sz *= 1.0 - 0.35*fly;
   }
   // always alive: gentle drift
   wp += drift(wp*0.8 + aRand.xyz*4.0, T*0.35) * 0.028;
@@ -174,6 +188,8 @@ void main(){
   float key = max(dot(nv, normalize(vec3(-0.35, 0.6, 0.72))), 0.0);
   vec3 lit = col * (0.42 + 0.58*key);
   lit += rim * (BLUE * max(-nv.x, 0.0) * 0.85 + ORANGE * max(nv.x, 0.0) * 0.35);
+  // fibres in flight run hot: brighter, a touch of ember
+  lit = lit * (1.0 + 0.45*fly) + ORANGE * 0.12 * fly * aRand.w;
   vCol = lit;
 
   // soft depth of field: out-of-focus points grow and fade
@@ -219,6 +235,8 @@ export class Particles {
     uAspect: { value: 1 },
     uMouse: { value: new THREE.Vector2(9, 9) },
     uMouseAmt: { value: 1 },
+    uFlow: { value: new THREE.Vector3(1, 0, 0) },
+    uSwirl: { value: 1 },
   };
 
   constructor(targets: Float32Array[], n: number) {

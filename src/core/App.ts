@@ -15,20 +15,23 @@ interface Stage {
   haze: number;
   dim: number;
   y?: number;
+  /** leaving this stage: the side that pours out last (world dir) and how hard it swirls */
+  flow: [number, number, number];
+  swirl: number;
 }
 
 const D = THREE.MathUtils.degToRad;
 /** Stage 0 = hero reel, 1–7 = chapters, 8 = outro reel behind the closing sections. */
 const STAGES: Stage[] = [
-  { shape: 0, rot: [0.22, -0.62, 0.06], scale: 1.0, spin: 0.5, haze: 0.35, dim: 1 },
-  { shape: 1, rot: [0.36, -0.62, 0], scale: 1.0, spin: 0.55, haze: 0.2, dim: 1 },
-  { shape: 2, rot: [0.62, 0, 0], scale: 1.0, spin: 0, haze: 1, dim: 1 },
-  { shape: 3, rot: [0.3, -0.5, 0.04], scale: 0.74, spin: 0.35, haze: 0.45, dim: 1 },
-  { shape: 4, rot: [0.42, -0.82, 0], scale: 0.74, spin: 0.35, haze: 0.9, dim: 1 },
-  { shape: 5, rot: [0.18, -0.48, 0], scale: 0.92, spin: 0.3, haze: 0.4, dim: 1 },
-  { shape: 6, rot: [0.42, -0.72, 0], scale: 0.92, spin: 0.6, haze: 0.1, dim: 1 },
-  { shape: 7, rot: [D(16), -D(84), 0], scale: 1.0, spin: 0.3, haze: 0, dim: 1 },
-  { shape: 0, rot: [0.2, -1.0, 0.12], scale: 0.62, spin: 0.6, haze: 0.15, dim: 0.42, y: -0.4 },
+  { shape: 0, rot: [0.22, -0.62, 0.06], scale: 1.0, spin: 0.5, haze: 0.35, dim: 1, flow: [1,0,0], swirl: 0.9 },
+  { shape: 1, rot: [0.36, -0.62, 0], scale: 1.0, spin: 0.55, haze: 0.2, dim: 1, flow: [0,1,0], swirl: 1.6 },
+  { shape: 2, rot: [0.62, 0, 0], scale: 1.0, spin: 0, haze: 1, dim: 1, flow: [1,0,0], swirl: 0.6 },
+  { shape: 3, rot: [0.3, -0.5, 0.04], scale: 0.74, spin: 0.35, haze: 0.45, dim: 1, flow: [1,0,0], swirl: 0.35 },
+  { shape: 4, rot: [0.42, -0.82, 0], scale: 0.74, spin: 0.35, haze: 0.9, dim: 1, flow: [1,0,0], swirl: 0.9 },
+  { shape: 5, rot: [0.18, -0.48, 0], scale: 0.92, spin: 0.3, haze: 0.4, dim: 1, flow: [0,1,0], swirl: 0.7 },
+  { shape: 6, rot: [0.42, -0.72, 0], scale: 0.92, spin: 0.6, haze: 0.1, dim: 1, flow: [0,-1,0], swirl: 1.4 },
+  { shape: 7, rot: [D(16), -D(84), 0], scale: 1.0, spin: 0.3, haze: 0, dim: 1, flow: [0,1,0], swirl: 0.8 },
+  { shape: 0, rot: [0.2, -1.0, 0.12], scale: 0.62, spin: 0.6, haze: 0.15, dim: 0.42, y: -0.4, flow: [1,0,0], swirl: 0.8 },
 ];
 
 const smooth = (a: number, b: number, x: number) => {
@@ -147,14 +150,15 @@ export class App {
     const hw = hh * aspect;
     const portrait = aspect < 0.85;
     const x = portrait ? 0 : hw * 0.36;
-    const y = portrait ? hh * 0.36 : st.y ?? 0;
+    const hero = st === STAGES[0];
+    const y = portrait ? hh * (hero ? 0.46 : 0.36) : st.y ?? 0;
     const k = portrait ? Math.min(0.62, (hw * 2) / 5.6) : Math.min(1, (hw * 0.62) / 3.0);
     const t = this.time;
     const sway = this.q.reducedMotion ? 0 : Math.sin(t * 0.12) * 0.08;
     this.tmpE.set(st.rot[0] + this.mouseS.y * -0.06, st.rot[1] + (local - 0.5) * st.spin + sway + this.mouseS.x * 0.12, st.rot[2]);
     this.tmpQ.setFromEuler(this.tmpE);
     this.tmpP.set(x, y, 0);
-    const sc = st.scale * k;
+    const sc = st.scale * k * (portrait && hero ? 0.82 : 1);
     this.tmpS.set(sc, sc, sc);
     out.compose(this.tmpP, this.tmpQ, this.tmpS);
   }
@@ -170,7 +174,7 @@ export class App {
     for (let i = 0; i < this.sections.length; i++) if (this.sections[i].top <= y + 1) idx = i;
     const sec = this.sections[idx];
     if (sec) p = Math.min(1, Math.max(0, (y - sec.top) / Math.max(1, sec.h - this.vh)));
-    let s = idx + smooth(0.7, 1, p);
+    let s = idx + smooth(0.6, 1, p);
     if (sec && y > sec.top + sec.h - this.vh) s = Math.min(8, idx + 1);
     if (this.forced !== null) s = this.forced;
     this.s = s;
@@ -190,6 +194,8 @@ export class App {
     u.uB.value = mix > 0.0005 ? sb.shape : sa.shape;
     u.uMix.value = mix > 0.0005 ? mix : 0;
     u.uDim.value = THREE.MathUtils.lerp(sa.dim, sb.dim, mix);
+    u.uFlow.value.set(...sa.flow).normalize();
+    u.uSwirl.value = rm ? 0.3 : sa.swirl;
     const dpr = this.renderer.pixelRatio;
     const base = this.q.mobile ? 2.6 : 2.2;
     u.uSize.value = base * dpr * Math.max(0.7, Math.min(1.3, innerHeight / 900)) * (this.q.points < 40000 ? 1.25 : 1);
@@ -229,7 +235,7 @@ export class App {
   }
 
   private updateLabels(w: number) {
-    const show = w > 0.35;
+    const show = w > 0.6;
     const m = this.globe.group.matrix;
     for (let i = 0; i < this.labels.length; i++) {
       const el = this.labels[i];
@@ -246,7 +252,7 @@ export class App {
       this.tmpV.project(this.camera);
       const x = (this.tmpV.x * 0.5 + 0.5) * innerWidth;
       const yy = (-this.tmpV.y * 0.5 + 0.5) * innerHeight;
-      const o = smooth(0.05, 0.35, facing) * smooth(0.35, 0.8, w);
+      const o = smooth(0.05, 0.35, facing) * smooth(0.6, 0.95, w);
       el.style.opacity = o.toFixed(3);
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${yy.toFixed(1)}px, 0)`;
     }

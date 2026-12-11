@@ -75,7 +75,7 @@ export class GlobeFX {
     this.group.matrix.copy(matrix);
     this.group.matrixWorldNeedsUpdate = true;
     if (weight > 0.6) this.prog = Math.min(this.prog + dt * 0.35, 2);
-    this.halo.uniforms.uAmt.value = weight;
+    this.halo.uniforms.uAmt.value = weight * weight * weight; // halo lands after the dots
     for (const a of this.arcs) {
       a.u.uProg.value = THREE.MathUtils.clamp((this.prog - a.delay) / 0.9, 0, 1);
       a.u.uTime.value = time + a.delay * 3;

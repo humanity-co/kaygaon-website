@@ -115,12 +115,18 @@ export function initCursor() {
   if (matchMedia('(pointer: coarse)').matches) return;
   const dot = document.getElementById('cursor-dot')!;
   const ring = document.getElementById('cursor-ring')!;
-  document.body.classList.add('has-cursor');
+  // reveal only once a real pointer moves, so it never parks at the top-left corner
+  let shown = false;
   const dx = gsap.quickTo(dot, 'x', { duration: 0.08, ease: 'power2.out' });
   const dy = gsap.quickTo(dot, 'y', { duration: 0.08, ease: 'power2.out' });
   const rx = gsap.quickTo(ring, 'x', { duration: 0.45, ease: 'power3.out' });
   const ry = gsap.quickTo(ring, 'y', { duration: 0.45, ease: 'power3.out' });
   addEventListener('pointermove', (e) => {
+    if (!shown) {
+      shown = true;
+      gsap.set([dot, ring], { x: e.clientX, y: e.clientY });
+      document.body.classList.add('has-cursor');
+    }
     dx(e.clientX);
     dy(e.clientY);
     rx(e.clientX);
