@@ -218,6 +218,13 @@ export class App {
     this.camera.position.set(this.mouseS.x * 0.35, this.mouseS.y * 0.22, 10);
     this.camera.lookAt(0, 0, 0);
 
+    // backdrop pool follows the subject on screen
+    const e = u.uMatA.value.elements;
+    this.tmpV.set(e[12], e[13], e[14]).project(this.camera);
+    const bu = this.renderer.backdrop.uniforms;
+    (bu.get('uCenter')!.value as THREE.Vector2).set(this.tmpV.x * 0.5 + 0.5, this.tmpV.y * 0.5 + 0.5);
+    bu.get('uPool')!.value = u.uDim.value;
+
     this.renderer.render(dt);
   }
 
